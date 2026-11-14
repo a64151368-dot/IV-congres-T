@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гайд учня зі Смарті</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fonts" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style id="css">
+/* Layout idea: a phone-first game console. Cobalt "screen" up top where Smarty talks,
+   chunky sticker tiles with hard shadows below, a floating dock for the five rooms. */
+:root{
+  --bg:#FFF6E3; --surface:#FFFFFF; --ink:#17153F; --muted:#5B5A7D;
+  --line:#17153F; --shadow:#17153F;
+  --brand:#2B4BF2; --sun:#FFCB2E; --pink:#FF8DB4; --pink-deep:#D9457C; --mint:#2FD6A0; --alarm:#F0452F;
+  --on-color:#17153F;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Onest","Segoe UI",system-ui,-apple-system,sans-serif;
+  --r:18px; --bw:2.5px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#11113A; --surface:#1D1E57; --ink:#F5F3FF; --muted:#B9B8E0;
+    --line:#05051C; --shadow:#05051C; --brand:#3554F5; --alarm:#FF5A45;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11113A; --surface:#1D1E57; --ink:#F5F3FF; --muted:#B9B8E0;
+  --line:#05051C; --shadow:#05051C; --brand:#3554F5; --alarm:#FF5A45;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,6.4vw,40px);font-weight:800}
+h2{font-size:clamp(19px,4.4vw,24px);font-weight:800}
+h3{font-size:15px;font-weight:600}
+p{margin:0}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px 150px;display:flex;flex-direction:column;gap:22px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:var(--bw) solid var(--line)}
+.top-in{max-width:780px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.logo{font-family:var(--display);font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;margin-right:auto;min-width:0}
+.logo svg{width:34px;height:34px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:2px solid var(--line);border-radius:99px;background:var(--surface);font-weight:700;font-size:13px;white-space:nowrap}
+.chip svg{width:14px;height:14px}
+.demo{background:var(--sun);color:var(--on-color);border-bottom:var(--bw) solid var(--line)}
+.demo div{max-width:780px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;font-weight:500}
+.logo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:430px){.logo span{display:none}}
+.demo button{background:none;border:0;padding:0;font-weight:700;text-decoration:underline;color:inherit}
+
+/* buttons, cards */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:var(--bw) solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:3px 3px 0 var(--shadow);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--shadow)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.brand{background:var(--brand);color:#fff}
+.btn.sun{background:var(--sun);color:var(--on-color)}
+.btn.mint{background:var(--mint);color:var(--on-color)}
+.btn.alarm{background:var(--alarm);color:#fff}
+.btn.sm{padding:6px 12px;font-size:14px;border-radius:12px}
+.card{background:var(--surface);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:4px 4px 0 var(--shadow);padding:16px}
+.nolink{display:block;padding:10px 14px;border:2px dashed var(--muted);border-radius:14px;font-size:14px;color:var(--muted)}
+.nolink b{color:var(--ink)}
+
+/* hero */
+.hero{margin-top:18px;background:var(--brand);color:#fff;border:var(--bw) solid var(--line);border-radius:26px;box-shadow:6px 6px 0 var(--shadow);padding:18px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1.5px,transparent 1.6px);background-size:18px 18px;pointer-events:none}
+.hero>*{position:relative}
+.hero-top{display:flex;gap:14px;align-items:flex-end}
+.hero-top .smarty{width:clamp(96px,26vw,150px);flex:none}
+.bubble{background:#fff;color:#17153F;border:var(--bw) solid #17153F;border-radius:18px 18px 18px 4px;padding:12px 14px;font-weight:500;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
+.bubble b{font-family:var(--display);font-size:13px;display:block;margin-bottom:2px}
+@keyframes pop{from{transform:scale(.7) translateY(10px);opacity:0}}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;min-height:104px;padding:14px;border:var(--bw) solid #17153F;border-radius:var(--r);box-shadow:4px 4px 0 #17153F;color:#17153F;font-family:var(--display);font-weight:600;font-size:14px;line-height:1.25;transition:transform .08s,box-shadow .08s}
+.tile:active{transform:translate(4px,4px);box-shadow:0 0 0 #17153F}
+.tile svg{width:30px;height:30px}
+.t-sun{background:var(--sun)}.t-pink{background:var(--pink)}.t-mint{background:var(--mint)}.t-paper{background:#fff}
+.tile.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;background:var(--alarm);color:#fff;font-size:16px}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;min-width:0;padding:11px 14px;border:var(--bw) solid #17153F;border-radius:14px;background:#fff;color:#17153F}
+.ask input::placeholder{color:#6d6c8c}
+
+/* smarty */
+.smarty{display:block;overflow:visible}
+.smarty .bob{animation:bob 3.2s ease-in-out infinite;transform-origin:60px 100px}
+.smarty .lid{animation:blink 4.6s infinite;transform-origin:60px 64px}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-1.5deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+
+/* dock */
+.dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:30;display:flex;gap:2px;padding:6px;background:var(--surface);border:var(--bw) solid var(--line);border-radius:22px;box-shadow:4px 4px 0 var(--shadow);max-width:calc(100% - 20px)}
+.dock a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 12px;border-radius:15px;text-decoration:none;font-size:11.5px;font-weight:700;min-width:56px;white-space:nowrap;border:2px solid transparent}
+.dock svg{width:22px;height:22px}
+.dock a[aria-current="page"]{background:var(--sun);color:var(--on-color);border-color:var(--line)}
+.fab{position:fixed;right:max(12px,calc(50% - 390px));bottom:88px;z-index:31;width:68px;height:68px;border-radius:50%;border:var(--bw) solid var(--line);background:var(--pink);box-shadow:4px 4px 0 var(--shadow);padding:4px;display:grid;place-items:center}
+.fab .smarty{width:52px}
+.fab:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
+/* alarm button prominence */
+.alarm-top{animation:alarm-pulse 2.4s ease-in-out infinite}
+@keyframes alarm-pulse{0%,100%{box-shadow:3px 3px 0 var(--shadow)}50%{box-shadow:3px 3px 0 var(--shadow),0 0 0 5px rgba(240,69,47,.25)}}
+
+/* overlays */
+.veil{position:fixed;inset:0;z-index:40;background:rgba(10,10,40,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media(min-width:620px){.veil{align-items:center}}
+.sheet{width:100%;max-width:600px;max-height:100%;overflow:auto;background:var(--surface);border:var(--bw) solid var(--line);border-radius:24px;box-shadow:6px 6px 0 var(--shadow);animation:rise .22s ease-out}
+@keyframes rise{from{transform:translateY(24px);opacity:.4}}
+.sheet-head{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:var(--bw) solid var(--line);color:var(--on-color);position:sticky;top:0;z-index:1}
+.sheet-head .smarty{width:64px;flex:none}
+.sheet-head h2{flex:1}
+.sheet-body{padding:16px;display:flex;flex-direction:column;gap:16px}
+.x{flex:none;width:38px;height:38px;border-radius:12px;border:var(--bw) solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0}
+.x svg{width:18px;height:18px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start}
+.steps li:before{content:counter(s);font-family:var(--display);font-weight:800;width:38px;height:38px;border-radius:12px;border:var(--bw) solid var(--line);background:var(--sun);color:var(--on-color);display:grid;place-items:center}
+.steps b{display:block}
+.msg{background:var(--bg);border:2px solid var(--line);border-radius:14px 14px 14px 4px;padding:12px;white-space:pre-wrap;font-size:15px}
+ul.dots{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+
+/* alarm */
+.alarm-screen{position:fixed;inset:0;z-index:50;background:var(--alarm);color:#fff;overflow:auto;padding:18px 16px 32px}
+.alarm-in{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.alarm-in h1{font-size:clamp(26px,7vw,38px)}
+.alarm-card{background:#fff;color:#17153F;border:var(--bw) solid #17153F;border-radius:var(--r);padding:16px;box-shadow:4px 4px 0 #17153F}
+.big{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:s}
+.big li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:12px;font-size:18px;font-weight:700;line-height:1.3}
+.big li:before{content:counter(s);font-family:var(--display);font-weight:800;font-size:20px;width:44px;height:44px;border-radius:50%;background:var(--alarm);color:#fff;display:grid;place-items:center}
+.big span{display:block;font-size:15px;font-weight:400}
+
+/* day */
+.grid2{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--surface);font-weight:700;font-size:14px}
+.days button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.days button.today:after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-left:6px;border:1.5px solid var(--line)}
+table.sch{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sch td{padding:8px 6px;border-top:2px dashed color-mix(in srgb,var(--muted) 45%,transparent);vertical-align:top}
+.sch tr:first-child td{border-top:0}
+.sch td:first-child{width:34px;font-family:var(--display);font-weight:800}
+.sch td:last-child{text-align:right;color:var(--muted);font-size:14px;white-space:nowrap}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--surface);cursor:pointer}
+.check input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:var(--bw) solid var(--line);border-radius:8px;background:var(--surface);display:grid;place-items:center;cursor:pointer}
+.check input:checked{background:var(--mint)}
+.check input:checked:after{content:"";width:12px;height:7px;border-left:3px solid #17153F;border-bottom:3px solid #17153F;transform:rotate(-45deg) translateY(-2px)}
+.bar{height:16px;border:var(--bw) solid var(--line);border-radius:99px;background:var(--surface);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mint);border-right:var(--bw) solid var(--line);transition:width .25s}
+.bar i[style*="width:0"],.bar i[style*="width:100"]{border-right:0}
+
+/* rules */
+.yn{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:620px){.yn{grid-template-columns:1fr 1fr}}
+.yn>div{border:2px solid var(--line);border-radius:14px;padding:12px}
+.yn .y{background:color-mix(in srgb,var(--mint) 22%,var(--surface))}
+.yn .n{background:color-mix(in srgb,var(--alarm) 14%,var(--surface))}
+.tag{display:inline-block;font-family:var(--display);font-size:12px;font-weight:800;padding:2px 9px;border:2px solid var(--line);border-radius:99px;margin-bottom:8px;color:var(--on-color)}
+.y .tag{background:var(--mint)}.n .tag{background:var(--alarm);color:#fff}
+.threads{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:620px){.threads{grid-template-columns:repeat(3,1fr)}}
+.threads div{border:2px solid var(--line);border-radius:14px;padding:12px;color:var(--on-color)}
+
+/* games */
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:flex;align-items:center;gap:6px;padding:5px 11px;border:2px dashed var(--muted);border-radius:99px;font-size:13px;font-weight:700;color:var(--muted)}
+.badge.on{border:2px solid var(--line);background:var(--sun);color:var(--on-color)}
+.badge svg{width:15px;height:15px}
+.quiz-q{font-family:var(--display);font-weight:800;font-size:clamp(18px,5vw,24px);text-align:center;padding:22px 12px;border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--bg);overflow-wrap:anywhere}
+.fb{padding:10px 12px;border:2px solid var(--line);border-radius:14px;font-weight:500}
+.fb.ok{background:color-mix(in srgb,var(--mint) 30%,var(--surface))}
+.fb.no{background:color-mix(in srgb,var(--alarm) 18%,var(--surface))}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-weight:700;font-size:14px}
+.field input,.field textarea{padding:10px 12px;border:var(--bw) solid var(--line);border-radius:12px;background:var(--surface);width:100%}
+.field textarea{min-height:92px;resize:vertical;line-height:1.4}
+.field small{color:var(--muted)}
+
+/* chat */
+.chat{position:fixed;z-index:45;right:max(12px,calc(50% - 390px));bottom:12px;width:min(390px,calc(100% - 24px));height:min(600px,calc(100% - 24px));display:flex;flex-direction:column;background:var(--surface);border:var(--bw) solid var(--line);border-radius:24px;box-shadow:6px 6px 0 var(--shadow);overflow:hidden;animation:rise .2s ease-out}
+.chat-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--pink);color:var(--on-color);border-bottom:var(--bw) solid var(--line)}
+.chat-head .smarty{width:54px;flex:none}
+.chat-head div{flex:1;line-height:1.2}
+.chat-head b{font-family:var(--display);font-weight:800}
+.chat-log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.m{max-width:88%;padding:9px 13px;border:2px solid var(--line);border-radius:16px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.bot{align-self:flex-start;background:var(--surface);border-bottom-left-radius:4px}
+.m.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0;background:var(--surface);border-top:var(--bw) solid var(--line)}
+.chips button{padding:6px 12px;border:2px solid var(--line);border-radius:99px;background:var(--sun);color:var(--on-color);font-weight:700;font-size:13.5px}
+.chat form{display:flex;gap:8px;padding:10px 12px 12px;background:var(--surface)}
+.chat form input{flex:1;min-width:0;padding:10px 12px;border:var(--bw) solid var(--line);border-radius:12px;background:var(--surface)}
+
+/* editor */
+.editor{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto}
+.editor-in{max-width:780px;margin:0 auto;padding:16px 16px 210px;display:flex;flex-direction:column;gap:18px}
+.editor-bar{position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--surface);border-top:var(--bw) solid var(--line);padding:10px 16px}
+.editor-bar div{max-width:780px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px}
+.note{border:2px solid var(--line);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--sun) 30%,var(--surface))}
+
+/* map + arenas */
+.map{position:relative;aspect-ratio:4/5;max-height:660px;width:100%;background:var(--brand);border:var(--bw) solid var(--line);border-radius:26px;box-shadow:6px 6px 0 var(--shadow);overflow:hidden;background-image:radial-gradient(rgba(255,255,255,.16) 1.5px,transparent 1.6px);background-size:18px 18px}
+.map .path{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;width:130px}
+.node i{width:76px;height:76px;border-radius:50%;border:var(--bw) solid #17153F;box-shadow:0 6px 0 #17153F;display:grid;place-items:center;font-size:34px;font-style:normal;position:relative}
+.node:active i{transform:translateY(5px);box-shadow:0 1px 0 #17153F}
+.node>span:last-child{background:#17153F;color:#fff;font-family:var(--display);font-weight:600;font-size:12px;padding:3px 10px;border-radius:99px}
+.node.done i:after{content:"⭐";position:absolute;right:-10px;top:-10px;font-size:24px}
+.tok{position:absolute;top:-52px;left:50%;width:58px;margin-left:-29px;z-index:1;pointer-events:none}
+.arena{position:fixed;inset:0;z-index:55;background:var(--brand);background-image:radial-gradient(rgba(255,255,255,.16) 1.5px,transparent 1.6px);background-size:18px 18px;color:#fff;display:flex;flex-direction:column}
+.arena-head{display:flex;align-items:center;gap:10px;padding:12px 14px;max-width:720px;width:100%;margin:0 auto}
+.arena-head h2{flex:1;color:#fff}
+.field{flex:1;min-height:0;position:relative;overflow:auto;max-width:720px;width:100%;margin:0 auto;padding:6px 14px}
+.field.clip{overflow:hidden}
+.coach{display:flex;gap:10px;align-items:flex-end;padding:8px 14px 16px;max-width:720px;width:100%;margin:0 auto}
+.coach #coach-s{width:76px;flex:none}
+.coach .bubble{flex:1;animation:none;min-height:52px}
+.pile{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;min-height:calc(100% - 70px);padding:8px 0}
+.it{width:88px;height:88px;border-radius:50%;border:var(--bw) solid #17153F;background:#fff;color:#17153F;box-shadow:0 5px 0 #17153F;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1.1;padding:0;animation:float 3s ease-in-out infinite;transition:transform .3s,opacity .3s}
+.it em{font-style:normal;font-size:32px;line-height:1.1}
+.it:nth-child(2n){animation-delay:-1s}.it:nth-child(3n){animation-delay:-2s}
+@keyframes float{50%{translate:0 -6px}}
+.gone{transform:scale(0) rotate(40deg)!important;opacity:0;pointer-events:none;transition:transform .3s,opacity .3s}
+.shake{animation:shake .4s!important}
+@keyframes shake{25%{transform:translateX(-6px) rotate(-4deg)}75%{transform:translateX(6px) rotate(4deg)}}
+.pack{text-align:center;font-family:var(--display);font-weight:800;font-size:20px;padding:6px 0}
+.pack em{font-size:38px;font-style:normal}
+.bub{position:absolute;top:104%;padding:10px 16px;border-radius:99px;border:var(--bw) solid #17153F;color:#17153F;font-weight:700;box-shadow:0 5px 0 #17153F;animation:up 18s linear infinite;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+@keyframes up{from{top:104%}to{top:-14%}}
+.letter{background:#fff;color:#17153F;border:var(--bw) solid #17153F;border-radius:14px;padding:18px 16px;font-weight:700;font-size:18px;text-align:center;rotate:-2deg;box-shadow:5px 5px 0 #17153F;margin:8px auto 20px;max-width:420px}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:0 auto}
+.box{padding:14px 8px 12px;border:var(--bw) solid #17153F;border-radius:40px 40px 14px 14px;font-family:var(--display);font-weight:600;font-size:12.5px;line-height:1.25;color:#17153F;box-shadow:0 5px 0 #17153F;min-height:88px;overflow-wrap:anywhere}
+.box:before{content:"";display:block;width:44px;height:6px;border-radius:9px;background:#17153F;margin:0 auto 10px}
+.shield{position:relative;width:min(230px,56vw);aspect-ratio:1;margin:6px auto 10px;display:grid;place-items:center}
+.ring{position:absolute;border-radius:50%;border:6px dashed rgba(255,255,255,.3);transition:border-color .3s}
+.ring.on{border:6px solid var(--sun)}
+.ring.on:nth-child(2){border-color:var(--mint)}.ring.on:nth-child(3){border-color:var(--pink)}.ring.on:nth-child(4){border-color:#fff}
+.inv{position:absolute;font-size:30px;transition:transform .5s,opacity .5s;transform:translate(calc(var(--dx)*var(--l)),calc(var(--dy)*var(--l)));opacity:calc(1 - var(--l)*.25)}
+.pwline{font-family:var(--display);text-align:center;font-weight:800;font-size:18px;min-height:44px;overflow-wrap:anywhere;background:#fff;color:#17153F;border-radius:12px;border:var(--bw) solid #17153F;padding:8px;max-width:420px;margin:0 auto}
+.blocks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px auto 8px;max-width:480px}
+.blk{padding:8px 13px;border:var(--bw) solid #17153F;border-radius:12px;background:var(--sun);color:#17153F;font-weight:700;box-shadow:0 4px 0 #17153F}
+.lights{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:13px;margin-top:8px}
+.lights span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid #fff;margin-right:5px}
+.lights span.on:before{background:var(--mint)}
+.breath{width:min(240px,58vw);aspect-ratio:1;border-radius:50%;background:var(--pink);border:var(--bw) solid #17153F;display:grid;place-items:center;margin:8% auto 0;transform:scale(.6);transition:transform 4s ease-in-out}
+.breath.in{transform:scale(1)}.breath.out{transition-duration:6s}
+.win{position:absolute;inset:0;z-index:3;background:rgba(23,21,63,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;animation:rise .3s}
+.win em{font-size:84px;font-style:normal;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+.tg{border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
+.tg-head{padding:10px 14px;font-weight:700;border-bottom:2px solid var(--line)}
+.tg-row{display:grid;grid-template-columns:42px 1fr;gap:12px;padding:12px 14px;border-top:2px dashed color-mix(in srgb,var(--muted) 45%,transparent)}
+.tg-head+.tg-row{border-top:0}
+.tg-row i{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-family:var(--display);font-weight:800;color:var(--on-color)}
+.tg-row b{display:block}.tg-row span{font-size:14px;color:var(--muted)}
+.c0{background:var(--sun)}.c1{background:var(--pink)}.c2{background:var(--mint)}.c3{background:#fff}
+.foot{border-top:2px dashed var(--muted);padding-top:14px}
+.foot button{background:none;border:0;padding:0;margin-top:8px;text-decoration:underline;color:inherit;font-weight:700;text-align:left}
+@media (prefers-reduced-motion:reduce){.field.clip{display:flex;flex-wrap:wrap;gap:10px;align-content:center;justify-content:center}.bub{position:static;max-width:none}}
+.gadget{background:var(--brand);background-image:radial-gradient(rgba(255,255,255,.16) 1.5px,transparent 1.6px);background-size:18px 18px;color:#fff;border:var(--bw) solid var(--line);border-radius:26px;box-shadow:6px 6px 0 var(--shadow);padding:18px;display:flex;gap:16px;align-items:center}
+.gadget .smarty{width:clamp(76px,22vw,120px);flex:none}
+.gadget p{font-weight:500}
+.clock{font-family:var(--display);font-weight:800;font-size:clamp(46px,14vw,80px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock small{font-size:.32em;margin-left:6px;opacity:.85}
+.tilerow{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:620px){.tilerow{grid-template-columns:2fr 1fr}}
+.stat{border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:4px 4px 0 var(--shadow);padding:14px;color:var(--on-color);display:flex;flex-direction:column;justify-content:center}
+.stat b{font-family:var(--display);font-weight:600;font-size:15px}
+.stat .num{font-family:var(--display);font-weight:800;font-size:42px;line-height:1}
+.sch tr.now td{background:color-mix(in srgb,var(--sun) 50%,transparent);font-weight:700}
+
+/* teen games */
+.rx{display:grid;place-items:center;text-align:center;width:min(300px,74vw);aspect-ratio:1;border-radius:50%;border:var(--bw) solid #17153F;box-shadow:0 8px 0 #17153F;margin:3% auto 0;font-family:var(--display);font-weight:800;font-size:18px;color:#17153F;background:#fff;padding:24px;line-height:1.25;touch-action:manipulation}
+.rx.wait{background:var(--sun)}
+.rx.go{background:var(--alarm);color:#fff}
+.gcard{background:#fff;color:#17153F;border:var(--bw) solid #17153F;border-radius:16px;padding:16px;font-weight:500;font-size:17px;line-height:1.4;box-shadow:5px 5px 0 #17153F;margin:8px auto 16px;max-width:460px}
+.gcard b{display:block;font-size:13px;font-family:var(--display);margin-bottom:6px}
+.opts{display:flex;flex-direction:column;gap:10px;max-width:460px;margin:0 auto 10px}
+.opts.two{flex-direction:row}.opts.two>*{flex:1;text-align:center}
+.opt{padding:12px 14px;border:var(--bw) solid #17153F;border-radius:14px;background:var(--sun);color:#17153F;font-weight:700;box-shadow:0 4px 0 #17153F;text-align:left}
+.opt:active{transform:translateY(4px);box-shadow:none}
+.hud{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-family:var(--display);font-weight:600;font-size:13px;padding:4px 0 8px}
+.big-t{font-family:var(--display);font-weight:800;font-size:clamp(22px,6vw,32px);text-align:center;margin:16px 0 4px;overflow-wrap:anywhere}
+.win p{font-weight:500;max-width:340px}
+
+/* home: now + quick access */
+.now{background:var(--sun);color:#17153F;border:var(--bw) solid #17153F;border-radius:var(--r);box-shadow:4px 4px 0 #17153F;padding:14px;display:flex;flex-direction:column;gap:2px}
+.now h1{font-size:clamp(18px,4.8vw,24px)}
+.now .nx{font-size:14px;font-weight:500;margin-top:8px;padding-top:8px;border-top:2px dashed rgba(23,21,63,.4)}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.quick .tile{text-decoration:none;min-height:92px;font-size:15px}
+.quick .tile svg{width:34px;height:34px}
+button.bubble{text-align:left;cursor:pointer;font:500 16px/1.5 var(--body);flex:1;min-width:0}
+.bubble small{display:block;margin-top:4px;font-size:12px;color:#5B5A7D}
+button.msg{text-align:left;width:100%;cursor:pointer;color:var(--ink);font:400 15px/1.5 var(--body)}
+.acc summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary:after{content:"+";font-family:var(--display);font-weight:800;font-size:24px;line-height:1}
+.acc[open] summary:after{content:"–"}
+.acc[open] summary{margin-bottom:12px}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:700;font-size:14px;max-width:calc(100% - 32px);text-align:center}
+.story{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:620px){.story{grid-template-columns:1fr 1fr}}
+.author{display:flex;gap:14px;align-items:center}
+.author .smarty{width:84px;flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script id="cfg" type="application/json">{"demo":true,"className":"8-Х","year":"2026–2027","sem1":"1 вересня – 25 грудня","sem2":"11 січня – 28 травня","holidays":"Осінні: 26 жовтня – 1 листопада\nЗимові: 26 грудня – 10 січня\nВесняні: 22 – 28 березня","teacherName":"Марія Зразкова","teacherContact":"особисті повідомлення у Viber або Telegram","lessonNote":"Урок триває 30–45 хвилин. Пара йде 60 хвилин без перерви.","zoomNote":"Більшість уроків проходять у Google Meet за одним покликанням. Деякі вчителі проводять уроки в Zoom, їхні покликання шукай у Classroom.","links":{"lesson":"","classroom":"","chat":"","journal":""},"times":["08:30","09:25","10:20","11:25","12:20","13:15","14:10"],"days":[["Алгебра","Українська мова","Історія України","Англійська мова","Фізика","Фізична культура"],["Геометрія","Хімія","Українська література","Біологія","Географія","Інформатика"],["Алгебра","Фізика","Англійська мова","Зарубіжна література","Мистецтво","Технології"],["Геометрія","Українська мова","Хімія","Всесвітня історія","Біологія","Здоров’я, безпека та добробут"],["Фізика","Українська література","Англійська мова","Географія","Інформатика","Фізична культура"]],"contacts":[["Математика","Марія Зразкова","Viber, у будні до 17:00"],["Фізика","Олег Приклад","Classroom, коментар до завдання"],["Англійська мова","Ірина Демонстрація","Telegram"]],"hotline":"116 111 або 0 800 500 225. Це Національна гаряча лінія для дітей та молоді, безкоштовно й анонімно.","threads":[["ВАЖЛИВЕ! Не писати сюди","Оголошення вчителя, зміни в розкладі, нагадування. Заходь щоранку. Тут тільки читаємо.",[]],["Спілкування","Меми, жарти, розмови й питання до однокласників. Про повагу пам’ятаємо і тут.",["Мем про понеділок","Хто пояснить задачу з геометрії?"]],["Події дня","Покликання й цікавинки на сьогодні від учителя.",[]],["General","Короткі повідомлення по справі: немає світла, не встигаю, не пускає на урок.",["Немає світла, приєднаюся пізніше","Мене не пускає на урок"]]],"lessonMin":45,"holidayDate":"2026-12-26"}</script>
+<script id="code">
+(function(){
+'use strict';
+var DEMO = JSON.parse(document.getElementById('cfg').textContent);
+var CFG = JSON.parse(JSON.stringify(DEMO));
+var app = document.getElementById('app');
+var store = {
+  get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+var progress = store.get('smarty-progress',{badges:{},check:[]});
+var ui = {game:null,cleanup:null,tab:'help',sheet:null,alarm:false,chat:false,editor:false,day:todayIdx(),games:{},mood:null};
+var TABS = [['help','Головна','help'],['day','Мій день','day'],['rules','Правила','rules'],['games','Ігри','games']];
+var DAYS = ['Понеділок','Вівторок','Середа','Четвер','П’ятниця'];
+var DAYS_S = ['Пн','Вт','Ср','Чт','Пт'];
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function todayIdx(){var d=new Date().getDay();return d>=1&&d<=5?d-1:0}
+function isToday(i){var d=new Date().getDay();return d-1===i}
+function okUrl(u){return /^https?:\/\/\S+$/i.test(String(u||'').trim())?String(u).trim():''}
+
+/* ---------- icons ---------- */
+var IC = {
+  help:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.7 5.7l3.8 3.8M14.5 14.5l3.8 3.8M18.3 5.7l-3.8 3.8M9.5 14.5l-3.8 3.8"/>',
+  day:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  rules:'<path d="M12 3l7.5 3v5.2c0 4.4-3 7.9-7.5 9.8-4.5-1.9-7.5-5.400-7.5-9.800V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/>',
+  games:'<rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M7.500 10.500v4M5.500 12.500h4M15.500 11.500h.01M18 13.500h.01"/>',
+  people:'<circle cx="9.500" cy="8" r="3.500"/><path d="M3 20c0-3.300 2.900-5.500 6.500-5.500S16 16.700 16 20M16 4.800a3.200 3.200 0 010 6.400M18 14.800c1.900.8 3 2.600 3 5.200"/>',
+  siren:'<path d="M7 17v-5a5 5 0 0110 0v5M4.500 17h15v3.500h-15zM12 3v2.200M4.600 6.200l1.600 1.600M19.400 6.200l-1.600 1.600"/>',
+  door:'<path d="M6.500 21V4.500h11V21M4 21h16M14 12.500h.01"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5.300l3.300 2"/>',
+  missed:'<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M9.500 13l5 5M14.500 13l-5 5"/>',
+  q:'<circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.800 2.800 0 115 1.700c-.9.900-2.300 1.400-2.300 3M12 17.300h.01"/>',
+  flag:'<path d="M4 5.500h16v11H10.500L6 20v-3.500H4z"/><path d="M8 9.500h8M8 12.800h5"/>',
+  heart:'<path d="M12 20S4 15 4 9.300A4.300 4.300 0 0112 7a4.300 4.300 0 018 2.300C20 15 12 20 12 20z"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V6.500A2.500 2.500 0 0013.500 4h-7A2.500 2.500 0 004 6.500v7A2.500 2.500 0 006.500 16H8"/>',
+  x:'<path d="M5 5l14 14M19 5L5 19"/>',
+  send:'<path d="M4 11.500L20 4l-6.500 16-2.700-6.300z"/>',
+  check:'<path d="M5 12.500l4.500 4.500L19 7"/>',
+  star:'<path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900 6.800 19.700l1-5.900L3.500 9.700l5.900-.800z"/>',
+  link:'<path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/>',
+  edit:'<path d="M4 20l4.500-1L20 7.500 16.500 4 5 15.500zM14 6.500l3.500 3.500"/>'
+};
+function icon(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
+
+/* ---------- Smarty ---------- */
+function smarty(mood){
+  mood = mood||'happy';
+  var cs=[[40,46,21],[62,37,23],[84,47,19],[93,65,17],[73,76,23],[46,76,23],[27,62,17]];
+  var o='',f='';
+  cs.forEach(function(c){o+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(c[2]+3)+'" fill="#17153F"/>';f+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="#FF8DB4"/>'});
+  var K='stroke="#17153F" stroke-width="3" stroke-linecap="round" fill="none"';
+  var folds='<g stroke="#D9457C" stroke-width="3" stroke-linecap="round" fill="none"><path d="M61 16c-5 10 6 15 1 26"/><path d="M36 34c7-1 11 4 9 9"/><path d="M84 35c-6 0-9 5-7 9"/><path d="M22 70c5 1 8 6 6 11"/><path d="M98 72c-5 1-8 6-6 11"/></g>';
+  var eyes, mouth, arms, extra='';
+  var white='<circle cx="49" cy="64" r="9" fill="#fff" stroke="#17153F" stroke-width="2.500"/><circle cx="75" cy="64" r="9" fill="#fff" stroke="#17153F" stroke-width="2.500"/>';
+  if(mood==='cheer'){
+    eyes='<path d="M42 66q7-9 14 0M68 66q7-9 14 0" '+K+'/>';
+    mouth='<path d="M52 78q10 13 20 0z" fill="#17153F"/>';
+    arms='<path d="M24 54L10 36M97 56l13-19" '+K+'/>';
+    extra='<path d="M106 14l2.200 5.300 5.300 2.200-5.300 2.200-2.200 5.300-2.200-5.300-5.300-2.200 5.300-2.200zM12 12l1.500 3.500L17 17l-3.500 1.500L12 22l-1.500-3.500L7 17l3.500-1.500z" fill="#FFCB2E" stroke="#17153F" stroke-width="2" stroke-linejoin="round"/>';
+  } else if(mood==='think'){
+    eyes=white+'<g class="lid"><circle cx="52" cy="61" r="4" fill="#17153F"/><circle cx="78" cy="61" r="4" fill="#17153F"/></g><path d="M41 51l13 3M68 50l14-4" '+K+'/>';
+    mouth='<path d="M54 83q4-4 8 0t8 0" '+K+'/>';
+    arms='<path d="M23 68L10 78M98 70q12-2 8-16" '+K+'/>';
+    extra='<path d="M100 20a6 6 0 119 5c-2 1.500-3 2.500-3 5M106 36h.01" '+K+'/>';
+  } else if(mood==='serious'){
+    eyes=white+'<circle cx="49" cy="65" r="4" fill="#17153F"/><circle cx="75" cy="65" r="4" fill="#17153F"/><path d="M40 53h17M67 53h17" '+K+'/>';
+    mouth='<path d="M55 83h14" '+K+'/>';
+    arms='<path d="M23 68L12 82M99 70l10 13" '+K+'/>';
+  } else {
+    eyes=white+'<g class="lid"><circle cx="50" cy="65" r="4" fill="#17153F"/><circle cx="76" cy="65" r="4" fill="#17153F"/></g>';
+    mouth='<path d="M53 80q9 9 18 0" '+K+'/>';
+    arms='<path d="M23 68L11 80M98 62l13-14" '+K+'/>';
+  }
+  var legs='<path d="M51 98l-2 13M71 98l2 13" '+K+'/><path d="M41 113h10M71 113h10" stroke="#17153F" stroke-width="5" stroke-linecap="round"/>';
+  return '<svg class="smarty" viewBox="0 0 120 118" role="img" aria-label="Смарті"><g class="bob">'+arms+legs+o+f+folds+eyes+mouth+extra+'</g></svg>';
+}
+
+/* ---------- scenarios ---------- */
+function SC(){ return {
+  door:{title:'Не пускає на урок',color:'sun',icon:'door',mood:'think',fix:true,
+    lead:'Таке буває з різних причин, і це не твоя вина. Спробуй по черзі.',
+    steps:[['Перевір покликання','Можливо, відкрилося старе. Подивись у чаті класу, чи немає нового.'],['Перезайди','Іноді це просто глюк. Вийди з Meet або Zoom і зайди ще раз.'],['Напиши в чат класу','Однокласники побачать, що в тебе проблема, і скажуть учителю.']],
+    msg:'Привіт! Мене не пускають на урок. Можете перевірити, будь ласка?',links:['lesson','chat']},
+  noteacher:{title:'Вчителя немає на уроці',color:'pink',icon:'clock',mood:'think',
+    lead:'Без паніки. Це шанс показати, що ти вмієш організувати свій час.',
+    steps:[['Почекай 10–15 хвилин','Можливо, у вчителя технічні проблеми. Він може приєднатися будь-якої миті.'],['Перевір Classroom і чат класу','Там може бути повідомлення про перенесення чи скасування уроку.'],['Попроси старосту написати класному керівнику','Якщо старости немає на зв’язку, напиши сам. Досить одного короткого повідомлення.']],
+    extra:['Поки чекаєш',['Переглянь конспект з минулого уроку','Зроби домашнє з цього чи іншого предмета','Почитай або подивись щось за темою уроку']],
+    msg:'Добрий день! У нас за розкладом урок, але вчитель не підключився вже 15 хвилин. Підкажіть, будь ласка, що нам робити?',links:['classroom','chat']},
+  missed:{title:'Не було на уроці',color:'mint',icon:'missed',mood:'happy',
+    lead:'Пропущений урок ще не означає пропущений матеріал. Зроби все того ж дня.',
+    steps:[['Дізнайся, що було','Матеріали уроку шукай у Classroom, домашнє завдання в електронному журналі.'],['Запитай однокласників','Якщо чогось не знайшлося, спитай у чаті класу.'],['Напиши вчителю причину','Особливо якщо це була повітряна тривога або не було світла чи інтернету.']],
+    msg:'Добрий день! Мене не було на уроці, бо [причина]. Матеріал опрацюю самостійно. Підкажіть, будь ласка, чи треба щось здати?',links:['classroom','journal','chat']},
+  hard:{title:'Не розумію тему',color:'paper',icon:'q',mood:'think',
+    lead:'Це нормально, коли щось дається важче. Головне не мовчати.',
+    steps:[['Спитай учителя','На уроці або після нього. Вчителі охоче пояснюють тим, хто хоче розібратися.'],['Подивись пояснення ще раз','На YouTube є канали Pi-stacja UA та Khan Academy українською.'],['Попроси однокласників','Напиши в чат класу. Той, хто розібрався, пояснить своїми словами.']],
+    ext:[['Pi-stacja UA','https://www.youtube.com/@pistacja-ua'],['Khan Academy українською','https://www.youtube.com/@khanacademyukrainian']],
+    msg:'Добрий день! Мені не до кінця зрозуміла тема «[тема]». Чи можете, будь ласка, пояснити ще раз або порадити, що подивитися?',links:['chat'],contacts:true},
+  teacher:{title:'Потрібен класний керівник',color:'sun',icon:'flag',mood:'happy',
+    lead:'Класний керівник на твоєму боці. Через кожну дрібницю не пиши, але в цих випадках пиши сміливо.',
+    extra:['Коли писати',['Не можеш зайти на уроки чи здати завдання вже кілька днів','Конфлікт з учителем або однокласником, і самі не домовилися','Здається, що в оцінці помилка','Удома щось сталося, і вчитися не виходить','Через хворобу треба перенести контрольну','Є питання про розклад чи форму навчання']],
+    steps:[['Спершу спробуй сам','Перезавантаж пристрій, відкрий інший браузер. Питання з предмета напиши вчителю.'],['Видихни, якщо ти на нервах','Дай собі трохи часу, а тоді пиши.'],['Опиши чітко: що, коли, з ким','Без зайвих емоцій. Додай скриншот або фото, якщо є.']],
+    msg:'Добрий день! Потрібна ваша допомога.\nЩо сталося: …\nКоли: …\nХто ще в курсі: …\nСкриншот додаю.',teacher:true},
+  mood:{title:'Мені важко або тривожно',color:'pink',icon:'heart',mood:'serious',
+    lead:'Втома і тривога бувають у всіх. Просити про допомогу нормально.',
+    steps:[['Скажи дорослому, якому довіряєш','Класному керівнику, вчителю або батькам. Досить одного речення: «Мені зараз важко».'],['Звернися до шкільного психолога','Запитай у класного керівника, як домовитися про розмову.'],['Подзвони на гарячу лінію',CFG.hotline]],
+    msg:'Добрий день. Мені останнім часом важко, і я хочу з кимось про це поговорити. Підкажіть, будь ласка, до кого можна звернутися?',teacher:true}
+};}
+var LINKS = {lesson:'Зайти на урок',classroom:'Відкрити Classroom',chat:'Відкрити чат класу',journal:'Відкрити журнал оцінок'};
+var LINK_HINT = {lesson:'Покликання на урок',classroom:'Classroom',chat:'Чат класу',journal:'Журнал оцінок'};
+function linkBtn(k,cls){
+  var u=okUrl(CFG.links[k]);
+  if(u) return '<a class="btn '+(cls||'')+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+icon('link')+esc(LINKS[k])+'</a>';
+  if(CFG.demo) return '<button class="btn '+(cls||'')+'" data-act="nolink" data-k="'+k+'">'+icon('link')+esc(LINKS[k])+'</button>';
+  return '';
+}
+
+/* ---------- shell ---------- */
+function shell(){
+  app.innerHTML =
+  '<header class="top"><div class="top-in"><div class="logo">'+smarty('happy')+'<span>Гайд учня</span></div>'+
+  '<span class="chip">'+esc(CFG.className)+' клас</span>'+
+  '<button class="btn alarm sm alarm-top" data-act="alarm" aria-label="Повітряна тривога — натисни для інструкцій">'+icon('siren')+'Тривога</button></div></header>'+
+  (CFG.demo?'<div class="demo"><div><span><b>Це демо-версія гайду.</b> Усі імена й розклад вигадані.</span><button data-act="editor" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:2px solid #17153F;border-radius:12px;background:#fff;color:#17153F;text-decoration:none;font-weight:700;box-shadow:2px 2px 0 #17153F">'+icon('edit')+'Налаштувати під свій клас</button></div></div>':'')+
+  '<main class="wrap" id="main"></main>'+
+  '<nav class="dock" aria-label="Розділи">'+TABS.map(function(t){return '<a href="#'+t[0]+'" data-tab="'+t[0]+'">'+icon(t[2])+'<span>'+t[1]+'</span></a>'}).join('')+'</nav>'+
+  '<button class="fab" data-act="chat" aria-label="Написати Смарті">'+smarty('happy')+'</button>'+
+  '<div id="layer"></div><div id="chatbox"></div><div id="toast" class="toast" hidden role="status"></div>';
+  render();
+}
+function render(){
+  var m=document.getElementById('main');
+  m.innerHTML = ({help:vHelp,day:vDay,rules:vRules,games:vGames}[ui.tab]||vHelp)()+foot();
+  tick();
+  app.querySelectorAll('.dock a').forEach(function(a){if(a.dataset.tab===ui.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  layer();
+}
+function layer(){
+  var L=document.getElementById('layer'), h='';
+  if(ui.sheet) h+=vSheet(ui.sheet);
+  if(ui.alarm) h+=vAlarm();
+  if(ui.game) h+=vArena();
+  if(ui.editor) h+=vEditor();
+  L.innerHTML=h;
+  if(ui.game) GAMES[ui.game](document.getElementById('field'));
+  var fab=app.querySelector('.fab'); if(fab) fab.hidden = ui.chat||ui.editor||ui.alarm||!!ui.game;
+  var x=L.querySelector('[data-focus]'); if(x) x.focus();
+}
+
+/* ---------- views ---------- */
+var QI={journal:'star',classroom:'people',lesson:'door',chat:'flag'};
+var QL={journal:'Журнал оцінок',classroom:'Classroom',lesson:'Зайти на урок',chat:'Чат класу'};
+var QC={journal:'t-sun',classroom:'t-paper',lesson:'t-mint',chat:'t-pink'};
+function quickTile(k){
+  var u=okUrl(CFG.links[k]),inner=icon(QI[k])+'<span>'+QL[k]+'</span>';
+  if(u) return '<a class="tile '+QC[k]+'" href="'+esc(u)+'" target="_blank" rel="noopener">'+inner+'</a>';
+  if(CFG.demo) return '<button class="tile '+QC[k]+'" data-act="nolink" data-k="'+k+'">'+inner+'</button>';
+  return '';
+}
+function vHelp(){
+  var s=SC(), order=['door','noteacher','missed','hard','teacher','mood'];
+  var q=quickTile('journal')+quickTile('classroom')+quickTile('lesson')+quickTile('chat');
+  return '<section class="hero"><div class="hero-top">'+smarty('happy')+
+    '<button class="bubble" data-act="quip" aria-label="Смарті каже. Натисни, щоб почути ще"><b>Смарті каже</b><span id="quip" aria-live="polite">'+esc(quip())+'</span><small>Натисни, скажу ще</small></button></div>'+
+    '<div class="now"><h1 id="now-t"></h1><span id="now-s"></span><span class="nx" id="now-n" hidden></span></div>'+
+    (q?'<div class="quick">'+q+'</div>':'<p class="small">Покликання на урок, Classroom і журнал шукай у закріпленому повідомленні чату класу.</p>')+
+    '</section>'+
+    '<section class="stack"><h2>Щось пішло не так?</h2>'+
+    '<div class="tiles">'+order.map(function(k){return '<button class="tile t-'+s[k].color+'" data-act="sheet" data-id="'+k+'">'+icon(s[k].icon)+'<span>'+s[k].title+'</span></button>'}).join('')+
+    '<button class="tile wide" data-act="alarm">'+icon('siren')+'<span>Повітряна тривога</span></button></div>'+
+    '<form class="ask" data-form="ask"><input id="ask-input" aria-label="Напиши Смарті своїми словами" placeholder="Або напиши своїми словами…" autocomplete="off"><button class="btn sun" type="submit">'+icon('send')+'Спитати</button></form>'+
+    '<p class="small muted">'+esc(CFG.zoomNote)+'</p></section>';
+}
+function vSheet(id){
+  var s=SC()[id]; if(!s) return '';
+  var bg={sun:'var(--sun)',pink:'var(--pink)',mint:'var(--mint)',paper:'var(--sun)'}[s.color];
+  var h='<div class="veil" data-act="close-veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(s.title)+'">'+
+    '<div class="sheet-head" style="background:'+bg+'">'+smarty(s.mood)+'<h2>'+s.title+'</h2><button class="x" data-act="close" data-focus aria-label="Закрити">'+icon('x')+'</button></div>'+
+    '<div class="sheet-body"><p>'+s.lead+'</p>';
+  if(s.extra&&id==='teacher') h+=extraBlock(s.extra);
+  h+='<ol class="steps">'+s.steps.map(function(x){return '<li><div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div></li>'}).join('')+'</ol>';
+  if(s.extra&&id!=='teacher') h+=extraBlock(s.extra);
+  if(s.ext) h+='<div class="row">'+s.ext.map(function(e){return '<a class="btn sm" href="'+e[1]+'" target="_blank" rel="noopener">'+icon('link')+e[0]+'</a>'}).join('')+'</div>';
+  if(s.msg) h+='<div class="stack"><h3>Готове повідомлення</h3>'+
+    (id==='missed'?'<div class="days" aria-label="Обери причину">'+REASONS.map(function(r){return '<button data-act="reason" data-r="'+esc(r)+'">'+esc(r)+'</button>'}).join('')+'</div>':'')+
+    '<button class="msg" id="msg-t" data-act="copy-msg" data-tpl="'+esc(s.msg)+'" aria-label="Скопіювати текст повідомлення">'+esc(s.msg)+'</button>'+
+    '<div class="row"><button class="btn sun" data-act="send-msg">'+icon('send')+'Надіслати</button><span class="small muted">Обереш чат, і текст підставиться сам. Не відкрилося? Текст уже скопійовано, просто встав.</span></div></div>';
+  if(s.teacher) h+='<p class="small"><b>Класний керівник:</b> '+esc(CFG.teacherName)+'. Як написати: '+esc(CFG.teacherContact)+'.</p>';
+  if(s.contacts) h+='<button class="btn sm" data-act="go" data-tab="day">Контакти вчителів у розділі «Мій день»</button>';
+  if(id==='mood') h+='<button class="btn mint" data-act="game" data-id="calm">Подихати разом зі Смарті</button>';
+  if(s.links) h+='<div class="row">'+s.links.map(function(k){return linkBtn(k,'sm')}).join('')+'</div>';
+  h+='<button class="btn brand" data-act="chat-sc" data-id="'+id+'">Пройти кроки разом зі Смарті</button></div></div></div>';
+  return h;
+}
+var REASONS=['була повітряна тривога','не було світла','не було інтернету','я хворію'];
+function extraBlock(e){return '<div class="stack"><h3>'+e[0]+'</h3><ul class="dots">'+e[1].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'}
+function vAlarm(){
+  return '<div class="alarm-screen" role="dialog" aria-modal="true" aria-label="Повітряна тривога"><div class="alarm-in">'+
+  '<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h1>Повітряна тривога</h1><button class="x" data-act="close-alarm" data-focus aria-label="Закрити">'+icon('x')+'</button></div>'+
+  '<div class="alarm-card"><ol class="big">'+
+  '<li><div>Іди в укриття просто зараз<span>Не чекай, що тривога закінчиться за хвилину.</span></div></li>'+
+  '<li><div>Роби так, як домовлялися з батьками<span>Слухай дорослих, які поруч.</span></div></li>'+
+  '<li><div>Забудь про урок<span>Підключишся пізніше, коли буде спокійно.</span></div></li></ol></div>'+
+  '<div class="alarm-card stack"><h3>Що робить учитель</h3><ul class="dots"><li>Зупиняє урок, щойно чує сирену, і повідомляє про це.</li><li>Після відбою знову підключається.</li><li>Час повернення пише в Classroom або чат. Наприклад: «Продовжимо через 5 хвилин після відбою».</li></ul></div>'+
+  '<p style="font-family:var(--display);font-weight:800;font-size:20px">Безпека понад усе.</p>'+
+  '<button class="btn" data-act="close-alarm">Зрозуміло, закрити</button></div></div>';
+}
+function pad(n){return n<10?'0'+n:''+n}
+function plural(n,a,b,c){var m=n%10,h=n%100;return (m===1&&h!==11)?a:(m>=2&&m<=4&&(h<12||h>14))?b:c}
+function mins(t){var m=/^(\d{1,2})[:.](\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null}
+function dur(n){return n>=60?Math.floor(n/60)+' год'+(n%60?' '+n%60+' хв':''):n+' хв'}
+var DAYS_ACC=['понеділок','вівторок','середу','четвер','п’ятницю'];
+function nowInfo(){
+  var d=new Date(),wd=d.getDay(),m=d.getHours()*60+d.getMinutes();
+  var school=wd>=1&&wd<=5,L=(school&&CFG.days[wd-1])||[],len=+CFG.lessonMin||45,next=-1,cur=-1;
+  for(var i=0;i<L.length;i++){var st=mins(CFG.times[i]);if(st==null)continue;
+    if(m>=st&&m<st+len) cur=i; else if(m<st&&next<0) next=i;}
+  function then(i){return i>=0&&i<L.length&&CFG.times[i]?'Потім: '+L[i]+' о '+CFG.times[i]:''}
+  if(cur>=0) return {t:'Зараз '+(cur+1)+'-й урок: '+L[cur],s:'До кінця '+dur(mins(CFG.times[cur])+len-m),n:then(next)||'Це останній урок на сьогодні.',i:cur,k:'lesson'};
+  if(next>=0) return {t:'Далі: '+L[next],s:'Початок о '+CFG.times[next]+', через '+dur(mins(CFG.times[next])-m),n:then(next+1),i:-1,k:next===0?'before':'break'};
+  var nx='';
+  for(var k=1;k<=7&&!nx;k++){var w=(wd+k)%7,nd=w>=1&&w<=5?(CFG.days[w-1]||[]):[];
+    if(nd.length) nx=(k===1?'Завтра':'У '+DAYS_ACC[w-1])+' перший урок: '+nd[0]+(CFG.times[0]?' о '+CFG.times[0]:'');}
+  if(!school) return {t:'Сьогодні вихідний',s:'Відпочивай і набирайся сил.',n:nx,i:-1,k:'weekend'};
+  return {t:L.length?'Уроки на сьогодні закінчилися':'Сьогодні уроків немає',s:'Тепер час для себе.',n:nx,i:-1,k:'after'};
+}
+function holidayDays(){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(CFG.holidayDate||'');if(!m)return null;
+  var t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(+m[1],+m[2]-1,+m[3])-t)/86400000);
+}
+function tick(){
+  var n=nowInfo(),a=document.getElementById('now-t');
+  if(a){a.textContent=n.t;document.getElementById('now-s').textContent=n.s;
+    var x=document.getElementById('now-n');if(x){x.textContent=n.n||'';x.hidden=!n.n}}
+  document.querySelectorAll('.sch tr[data-li]').forEach(function(r){r.classList.toggle('now',isToday(ui.day)&&+r.dataset.li===n.i)});
+  var c=document.getElementById('clk');if(!c)return;
+  var d=new Date(),h=d.getHours();
+  c.firstChild.nodeValue=pad(h)+':'+pad(d.getMinutes());
+  document.getElementById('clk-s').textContent=pad(d.getSeconds());
+  var ds=d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('clk-d').textContent=ds.charAt(0).toUpperCase()+ds.slice(1);
+  document.getElementById('clk-g').textContent=h<5?'Доброї ночі!':h<12?'Доброго ранку!':h<18?'Добрий день!':'Добрий вечір!';
+}
+setInterval(tick,1000);
+var QUIPS={
+  any:['Я мозок із ніжками. Так, мені теж дивно.','Факт: «я був без звуку» — найпопулярніша фраза онлайн-школи.','Якщо завис Meet, це не ти гальмуєш. Це він.','«Мене чути?» — «Так». — «А зараз?» Класика жанру.','Собака з’їв домашку? В онлайні ця відмазка не працює, я перевіряв.','Я не ШІ, я просто розумний. Це різні речі.','Камера вмикається саме тоді, коли ти позіхаєш. Закон природи.','Домашка сама себе не зробить. Я питав, вона відмовилась.','Інтернет зникає рівно тоді, коли тебе викликають. Збіг? Не думаю.','Журнал оцінок за одним дотиком нижче. Сміливо, я поруч.'],
+  before:['Перший урок ще попереду. Встигнеш знайти зарядку. І шкарпетки.','Ранок. Я теж ще завантажуюсь.','До уроку є час. Чай сам себе не зробить.'],
+  lesson:['Урок іде, а ти тут? Гаразд, нікому не скажу. Але біжи.','Зараз урок. Гайд нікуди не втече, чесно.'],
+  'break':['Перерва! Встань, потягнись, глянь у вікно. Екран зачекає.','Перерва — це коли встигаєш усе, крім відпочити.'],
+  after:['Уроки все. Можна видихнути. Домашка? Не чув про таке. (Чув.)','День закрито. Ти молодець, а я пішов заряджатись.'],
+  weekend:['Вихідний, а ти в шкільному гайді. Поважаю, але йди відпочинь.','Сьогодні я не працюю. Ну добре, трохи працюю.']
+};
+function quip(){
+  var n=nowInfo(),d=new Date().getDay(),hd=holidayDays(),ctx=(QUIPS[n.k]||[]).slice();
+  if(d===1) ctx.push('Понеділок. Тримаймося разом.');
+  if(d===5) ctx.push('П’ятниця! Останній ривок, далі свобода.');
+  if(hd!=null&&hd>0&&hd<=21) ctx.push('До канікул '+hd+' '+plural(hd,'день','дні','днів')+'. Я рахую разом із тобою.');
+  var pool=ctx.length&&Math.random()<.6?ctx:QUIPS.any,q,g=0;
+  do{q=pool[Math.floor(Math.random()*pool.length)]}while(q===ui.quip&&++g<8);
+  ui.quip=q;return q;
+}
+var MOODS=[['super','😄','Супер','Клас! Нехай так і буде весь день.','cheer'],['ok','🙂','Нормально','Нормально теж добре. Гарного дня!','happy'],['tired','😴','Втома','Втома буває в усіх. Зроби коротку перерву, випий води, глянь у вікно.','happy'],['anx','😟','Тривожно','Дякую за чесність. Спробуй подихати зі мною. Якщо не минає, скажи дорослому, якому довіряєш.','serious']];
+function vDay(){
+  var d=ui.day,list=(CFG.days[d]||[]),hd=holidayDays(),t=new Date(),doy=Math.floor((t-new Date(t.getFullYear(),0,0))/86400000);
+  return '<h1 style="margin-top:18px">Мій день</h1>'+
+  '<section class="gadget">'+smarty('happy')+'<div><p id="clk-g"></p><div class="clock" id="clk">--:--<small id="clk-s"></small></div><p id="clk-d"></p></div></section>'+
+  '<div class="tilerow"><div class="stat" style="background:var(--sun)"><b id="now-t"></b><span id="now-s"></span></div>'+
+  (hd!=null&&hd>0?'<div class="stat" style="background:var(--mint)"><span class="num">'+hd+'</span><b>'+plural(hd,'день','дні','днів')+' до канікул</b></div>':hd!=null&&hd>-10?'<div class="stat" style="background:var(--mint)"><b>Канікули!</b><span>Відпочивай на повну.</span></div>':'')+'</div>'+
+  '<div class="row">'+linkBtn('lesson','brand')+'</div>'+
+  '<section class="card stack"><h2>Розклад уроків</h2><div class="days">'+DAYS_S.map(function(n,i){return '<button data-day="'+i+'" aria-pressed="'+(i===d)+'" class="'+(isToday(i)?'today':'')+'" aria-label="'+DAYS[i]+'">'+n+'</button>'}).join('')+'</div>'+
+  '<table class="sch"><tbody>'+(list.length?list.map(function(x,i){return '<tr data-li="'+i+'"><td>'+(i+1)+'</td><td>'+esc(x)+'</td><td>'+esc(CFG.times[i]||'')+'</td></tr>'}).join(''):'<tr><td></td><td class="muted">На цей день уроків не додано.</td><td></td></tr>')+'</tbody></table>'+
+  '<p class="small muted">'+esc(CFG.lessonNote)+'</p></section>'+
+
+  '<section class="card stack"><h2>Якщо важко або тривожно</h2><p class="small">Звернутися по допомогу — це нормально і правильно. Не залишайся з цим сам.</p><div class="row"><button class="btn mint sm" data-act="game" data-id="calm">Подихати разом зі Смарті</button><button class="btn sm" data-act="sheet" data-id="mood">Що робити, якщо важко</button></div><p class="small muted">Гаряча лінія: '+esc(CFG.hotline)+'</p></section>'+
+  '<div class="grid2"><section class="card stack"><h2>Навчальний рік '+esc(CFG.year)+'</h2><p><b>І семестр:</b> '+esc(CFG.sem1)+'</p><p><b>ІІ семестр:</b> '+esc(CFG.sem2)+'</p><p style="white-space:pre-line" class="small"><b>Канікули</b>\n'+esc(CFG.holidays)+'</p></section>'+
+  '<section class="card stack"><h2>Класний керівник</h2><p><b>'+esc(CFG.teacherName)+'</b></p><p class="small">Як написати: '+esc(CFG.teacherContact)+'</p><button class="btn sm" data-act="sheet" data-id="teacher">Коли і як звертатися</button></section></div>'+
+  '<section class="card stack"><h2>Контакти вчителів</h2><table class="sch"><tbody>'+CFG.contacts.map(function(c){return '<tr><td style="width:auto;font-family:var(--body);font-weight:700">'+esc(c[0])+'</td><td>'+esc(c[1])+'</td><td style="white-space:normal">'+esc(c[2])+'</td></tr>'}).join('')+'</tbody></table></section>';
+}
+function yn(title,y,n,why){
+  return '<details class="card acc"><summary><h2>'+title+'</h2></summary><div class="stack">'+(why?'<p class="small muted">'+why+'</p>':'')+
+  '<div class="yn"><div class="y"><span class="tag">Так</span><ul class="dots">'+y.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div><div class="n"><span class="tag">Ні</span><ul class="dots">'+n.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div></div></div></details>';
+}
+function vRules(){
+  return '<h1 style="margin-top:18px">Правила онлайн-школи</h1>'+
+  '<section class="card"><p>Коротко: чуй інших, не шуми, бережи пароль. Решту ти вже знаєш, тож відкривай лише той розділ, який зараз потрібен.</p></section>'+
+  '<section class="card stack"><h2>Гілки чату класу</h2><div class="tg"><div class="tg-head">'+esc(CFG.className)+' клас chat</div>'+(CFG.threads||[]).map(function(t,i){return '<div class="tg-row"><i class="c'+(i%4)+'">'+esc(t[0].charAt(0))+'</i><div><b>'+esc(t[0])+'</b><span>'+esc(t[1])+'</span></div></div>'}).join('')+'</div><button class="btn sm" data-act="game" data-id="mail">Потренуватися в грі «Пошта чату»</button></section>'+
+  yn('Твій акаунт',['Справжнє ім’я та прізвище замість ніка','Твоє фото або спокійна аватарка'],['Ніки на кшталт 0blivionX чи xXShadow_07Xx','Мем на аватарці: вчитель подумає, що ти бот'],'Вчителю потрібно знати, кого він навчає. Справжнє ім’я — це твій «пропуск» на урок.')+
+  yn('На відеоуроці',['Мікрофон вимкнений, доки не говориш','Є питання? Тисни «Підняти руку»','Сиди за столом і одягнися як на звичайний урок','Знайди тихе місце'],['Їсти й пити','Сидіти в телефоні','Розмовляти з рідними','Вмикати музику чи інші програми'],'Фоновий шум заважає всьому класу. Вимкнений мікрофон — маленька ввічливість з великим ефектом.')+
+  yn('У чаті',['Пиши українською і грамотно','Тільки по темі','Дякуй, коли тобі допомогли','Допомагай, якщо хтось застряг із завданням'],['Спам: не засипай чат повідомленнями','Образи. Якщо є проблема, напиши особисто','Плітки про вчителів','Неперевірена інформація','Реклама і сторонні посилання'],'Чат класу — це інструмент, а не стрічка соцмережі. Коли в ньому порядок, потрібне легко знайти.')+
+  yn('Твої дані',['Складний пароль: великі й малі літери, цифри, символи','Думай перед постом: написане може лишитися назавжди'],['Ділитися паролями, навіть із найкращими друзями','Публікувати адресу чи номер телефону','Паролі на кшталт 12345 або password'],'Захист акаунту — твоя відповідальність. Зламаний акаунт може зіпсувати репутацію і навчання.')+
+  yn('Повага',['Стався до інших так, як хочеш, щоб ставилися до тебе','Бачиш цькування? Скажи класному керівнику'],['Образливі коментарі, навіть жартома','Малювати на екрані в кімнатах Zoom','Здавати в Classroom файли, які не відкриваються'],'Онлайн — це теж реальне спілкування. Те, що написано в чаті, читають живі люди.')+
+  '<button class="btn sun" data-act="go" data-tab="games">Відкрити мапу пригод</button>';
+}
+
+/* ---------- games: map + arenas ---------- */
+var STATIONS=[['react','⚡','Реакція',20,86,'sun'],['scam','🎣','Скам чи ні?',70,69,'pink'],['story','💬','Скриншот',28,51,'mint'],['crack','🔓','Зламай пароль',72,33,'sun'],['calm','☁️','Тиха кімната',34,14,'pink']];
+var EXTRA=[['mail','📬','Пошта чату']];
+if(!progress.best) progress.best={};
+if(!progress.ends) progress.ends={};
+var ENDS=7;
+function endsN(){return Object.keys(progress.ends).length}
+if(!progress.stars) progress.stars={};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function vGames(){
+  var n=STATIONS.filter(function(s){return progress.stars[s[0]]}).length;
+  var cur=STATIONS.filter(function(s){return !progress.stars[s[0]]})[0];
+  return '<div class="row" style="margin-top:18px;justify-content:space-between"><h1>Мапа пригод</h1><span class="chip">'+icon('star')+n+' з '+STATIONS.length+'</span></div>'+
+  '<div class="map"><svg class="path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M20 86C45 93 62 80 70 69S42 62 28 51 58 42 72 33 52 20 34 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12" vector-effect="non-scaling-stroke"/></svg>'+
+  STATIONS.map(function(s){var here=cur?cur[0]===s[0]:s[0]==='calm';
+    return '<button class="node'+(progress.stars[s[0]]?' done':'')+'" style="left:'+s[3]+'%;top:'+s[4]+'%" data-act="game" data-id="'+s[0]+'">'+(here?'<span class="tok">'+smarty(cur?'happy':'cheer')+'</span>':'')+'<i style="background:var(--'+s[5]+')">'+s[1]+'</i><span>'+s[2]+'</span></button>'}).join('')+'</div>'+
+  '<p class="small"><b>Твої рекорди:</b> реакція '+(progress.best.react?progress.best.react+' мс':'—')+' · серія без помилок '+(progress.best.scam||'—')+' · пароль '+(progress.best.crack||'—')+' · кінцівок '+endsN()+' з '+ENDS+'</p><p class="small muted">Обирай будь-яку зупинку. Рекорди зберігаються тільки на твоєму пристрої.</p>';
+}
+function vArena(){
+  var s=STATIONS.concat(EXTRA).filter(function(x){return x[0]===ui.game})[0];
+  return '<div class="arena" role="dialog" aria-modal="true" aria-label="'+s[2]+'"><div class="arena-head"><h2>'+s[1]+' '+s[2]+'</h2><button class="x" data-act="close-game" data-focus aria-label="Назад на мапу">'+icon('x')+'</button></div>'+
+  '<div class="field" id="field"></div><div class="coach"><span id="coach-s">'+smarty('happy')+'</span><div class="bubble" id="coach-t" aria-live="polite"></div></div></div>';
+}
+function coach(t,m){var a=document.getElementById('coach-t'),b=document.getElementById('coach-s');if(a)a.textContent=t;if(b)b.innerHTML=smarty(m||'happy')}
+function win(id,t,sub){
+  progress.stars[id]=1;store.set('smarty-progress',progress);coach(t,'cheer');
+  var f=document.getElementById('field');if(!f)return;
+  var w=document.createElement('div');w.className='win';w.innerHTML='<em>⭐</em><h2 style="color:#fff">Зірка твоя!</h2>'+(sub?'<p>'+esc(sub)+'</p>':'')+'<div class="row" style="justify-content:center"><button class="btn" data-act="game" data-id="'+id+'">Ще раз</button><button class="btn sun" data-act="close-game">Назад на мапу</button></div>';f.appendChild(w);
+}
+function SCAMS(){return [
+  ['Невідомий номер','Вітаємо! Ти виграв новий смартфон. Щоб отримати приз, введи дані картки для оплати доставки.',1,'Приз, за який треба платити, — не приз. А дані картки не дають нікому.'],
+  ['Даня (новий акаунт)','Привіт, це я, Даня, пишу з нового акаунта. Тобі зараз прийде код у SMS, скинь, дуже треба!',1,'Код із SMS — це ключ від твого акаунта. Передзвони Дані голосом і спитай, чи це він.'],
+  ['Сповіщення','Твій месенджер буде видалено за 24 години! Підтверди акаунт: telegrarn-security.site',1,'Глянь на адресу: «telegrarn». І поспіх — улюблений прийом шахраїв.'],
+  [CFG.teacherName||'Класний керівник','Завтра контрольна переноситься на четвер. Деталі в Classroom.',0,'Нічого не просить, нікуди дивно не веде. Усе чисто.'],
+  ['Ігровий чат','Безкоштовна ігрова валюта! Просто увійди через свій акаунт тут: free-coins-now.gg',1,'«Увійди тут» на лівому сайті — і акаунт уже не твій.'],
+  ['Однокласниця','Проголосуй за мою сестру в конкурсі малюнків, будь ласка! Там треба увійти через месенджер: vote-kids.top',1,'Найпоширеніша схема крадіжки акаунтів. Найімовірніше, однокласницю вже зламали — скажи їй іншим способом.'],
+  ['Староста','Скиньте, хто що здав із фізики, я зберу список для вчителя.',0,'Звичайна шкільна рутина. Паролів ніхто не питає.'],
+  ['Служба підтримки','Ми помітили порушення у твоєму акаунті. Надішли пароль для перевірки, інакше блокування.',1,'Справжня підтримка ніколи не питає пароль. Узагалі ніколи.'],
+  ['Classroom','Учитель опублікував нове завдання: «Лабораторна №3».',0,'Сповіщення як сповіщення. Але відкривай через сам Classroom, а не через лінки в листах.'],
+  ['Хтось із 9-го','Збираю базу відповідей на контрольні. Скинь логін і пароль від журналу, додам тебе в закриту групу.',1,'Логін від журналу — це доступ до твоїх оцінок і даних. А «база відповідей» — приманка.'],
+  ['Мама','Купи хліба по дорозі.',0,'Це не скам. Це доля.'],
+  ['Сповіщення про вхід','Новий вхід у твій акаунт із невідомого пристрою. Якщо це не ти, відкрий налаштування акаунта і зміни пароль.',0,'Не просить переходити за лінком і не питає пароль. Таке варто сприймати серйозно: зайди в налаштування сам.']
+];}
+function crackInfo(pw){
+  var common=['12345','123456','1234567','12345678','123456789','password','qwerty','qwerty123','111111','000000','admin','iloveyou','пароль','йцукен','1q2w3e','abc123'];
+  if(!pw) return {y:-1,t:'…'};
+  if(common.indexOf(pw.toLowerCase())>=0||/^(.)\1*$/.test(pw)) return {y:0,t:'миттєво'};
+  var pool=(/[a-z]/.test(pw)?26:0)+(/[A-Z]/.test(pw)?26:0)+(/\d/.test(pw)?10:0)+(/[а-яіїєґ]/.test(pw)?33:0)+(/[А-ЯІЇЄҐ]/.test(pw)?33:0)+(/[^a-zA-Zа-яА-ЯіїєґІЇЄҐ\d]/.test(pw)?33:0);
+  var sec=Math.pow(10,pw.length*Math.log(pool)/Math.LN10-Math.log(2e10)/Math.LN10),y=sec/31557600,t;
+  function r(n){return Math.max(1,Math.round(n))}
+  if(sec<1)t='миттєво';else if(sec<60)t=r(sec)+' с';else if(sec<3600)t=r(sec/60)+' хв';else if(sec<86400)t=r(sec/3600)+' год';
+  else if(y<1)t=r(sec/86400)+' '+plural(r(sec/86400),'день','дні','днів');
+  else if(y<1000)t=r(y)+' '+plural(r(y),'рік','роки','років');
+  else if(y<1e6)t=r(y/1e3)+' тис. років';else if(y<1e9)t=r(y/1e6)+' млн років';else if(y<1.4e10)t=r(y/1e9)+' млрд років';else t='довше, ніж існує Всесвіт';
+  return {y:y,t:t,sec:sec};
+}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+var GAMES={
+ react:function(f){
+  var EV=shuffle(['Кіт стрибнув на клавіатуру!','Мама кричить «Їсти!»','Сусід увімкнув дриль!','Брат увімкнув відео на всю!','Ти зараз чхнеш!','Хтось подзвонив у двері!']),i=0,res=[],t0=0,state='idle',T=null,live=true;
+  f.innerHTML='<div class="hud"><span id="rx-n">Раунд 1 з 5</span><span>Рекорд: '+(progress.best.react?progress.best.react+' мс':'—')+'</span></div><button class="rx" id="rx">Тисни, щоб почати</button>';
+  var b=document.getElementById('rx');
+  coach('Твій мікрофон увімкнений. Щойно коло стане червоним — вимикай якнайшвидше. Зарано не можна!');
+  function now(){return (window.performance&&performance.now)?performance.now():Date.now()}
+  b.onclick=function(){
+    if(state==='idle'){state='wait';b.className='rx wait';b.textContent='Чекай…';
+      T=setTimeout(function(){if(!live)return;state='go';b.className='rx go';b.textContent=EV[i]+' ВИМИКАЙ!';t0=now()},1200+Math.random()*2600);return}
+    if(state==='wait'){clearTimeout(T);state='idle';b.className='rx';b.textContent='Фальстарт! Тисни ще раз';return coach('Зарано. Справжній ніндзя чекає сигналу.','think')}
+    if(state==='go'){var ms=Math.round(now()-t0);res.push(ms);i++;state='idle';b.className='rx';
+      if(i>=5){var avg=Math.round(res.reduce(function(a,x){return a+x},0)/5),old=progress.best.react,rec=!old||avg<old;if(rec)progress.best.react=avg;state='done';b.textContent=avg+' мс';
+        return win('react',avg<280?'Кіберспортсмен. Клас нічого не почув.':avg<400?'Швидко! Почули хіба пів слова.':avg<600?'Нормально. Але дриль усі оцінили.':'Мікрофон устиг передати все. Тренуйся!','Середня реакція: '+avg+' мс.'+(rec?' Новий рекорд!':' Твій рекорд: '+old+' мс.'))}
+      b.textContent=ms+' мс. Тисни далі';document.getElementById('rx-n').textContent='Раунд '+(i+1)+' з 5';
+      coach(ms<280?ms+' мс! Це було блискавично.':ms<450?ms+' мс. Добре, але можна швидше.':ms+' мс. Клас устиг усе почути.','happy')}
+  };
+  ui.cleanup=function(){live=false;clearTimeout(T)};
+ },
+ scam:function(f){
+  var deck=shuffle(SCAMS()).slice(0,8),i=0,ok=0,streak=0,top=0;
+  function draw(){f.innerHTML='<div class="hud"><span>'+(i+1)+' з '+deck.length+'</span><span>Серія: '+streak+'</span><span>Рекорд: '+(progress.best.scam||0)+'</span></div><div class="gcard"><b>'+esc(deck[i][0])+'</b>'+esc(deck[i][1])+'</div><div class="opts two" id="ops"><button class="opt" data-v="1" style="background:var(--pink)">🎣 Скам</button><button class="opt" data-v="0" style="background:var(--mint)">✅ Норм</button></div>'}
+  draw();coach('Тобі пишуть. Вирішуй швидко: це розвод чи нормальне повідомлення? Рахую серію без помилок.');
+  f.onclick=function(e){var b=e.target.closest('.opt');if(!b)return;
+    if(b.dataset.v!=null){var right=+b.dataset.v===deck[i][2];
+      if(right){ok++;streak++;if(streak>top)top=streak;if(streak>(progress.best.scam||0)){progress.best.scam=streak;store.set('smarty-progress',progress)}}else streak=0;
+      coach((right?'Так! ':'А от і ні. ')+deck[i][3],right?'happy':'think');
+      document.getElementById('ops').innerHTML='<button class="opt" data-next="1">'+(i+1<deck.length?'Далі':'Результат')+'</button>';return}
+    i++;if(i<deck.length){draw();return coach('Наступне. Серія: '+streak+'.','happy')}
+    win('scam',ok===deck.length?'Жодного промаху. Шахраї плачуть.':ok>=6?'Тебе так просто не розведеш.':'Шахраям ти подобаєшся. Спробуй ще раз.','Вгадано '+ok+' з '+deck.length+'. Найдовша серія: '+top+'.');
+  };
+ },
+ mail:function(f){
+  var th=(CFG.threads||[]).filter(function(t){return t[2]&&t[2].length});
+  var boxes=th.map(function(t){return t[0]}).concat(['Особисто вчителю','Не писати взагалі']),P=th.length,N=th.length+1,deck=[];
+  th.forEach(function(t,i){t[2].forEach(function(m){deck.push([m,i])})});
+  deck.push(['«ОК» під оголошенням учителя',N],['Мені здається, в оцінці помилка',P],['Мене образив однокласник',P]);
+  deck=shuffle(deck).slice(0,7);var i=0,col=['var(--sun)','var(--mint)','var(--pink)','#fff'];
+  function draw(){f.innerHTML='<p class="pack" style="position:static;font-size:15px">'+(i+1)+' з '+deck.length+'</p><div class="letter">'+esc(deck[i][0])+'</div><div class="boxes">'+boxes.map(function(b,k){return '<button class="box" data-k="'+k+'" style="background:'+col[k%4]+'">'+esc(b)+'</button>'}).join('')+'</div>'}
+  draw();coach('Я листоноша! Підкажи, у яку скриньку кинути це повідомлення.');
+  f.onclick=function(e){var b=e.target.closest('.box');if(!b)return;var k=+b.dataset.k,ok=deck[i][1];
+    if(k===ok){i++;if(i>=deck.length){f.querySelector('.letter').classList.add('gone');return win('mail','Усі листи на місці. У чаті буде порядок!')}draw();coach('Точно в ціль! Наступний лист.','happy')}
+    else{shake(b);coach(ok===N?'У гілці оголошень тільки читають. Такий лист краще не надсилати.':ok===P?'Це особисте. Усьому класу його бачити не варто.':'Спробуй іншу скриньку. Підказка: «'+boxes[ok]+'».','think')}};
+ },
+ crack:function(f){
+  var won=false;
+  f.innerHTML='<p style="text-align:center;font-weight:500;margin:6px 0 12px">Придумай пароль і подивись, скільки він протримається. Свій справжній сюди не вводь.</p><input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Пиши тут" aria-label="Пароль для перевірки" style="background:#fff;color:#17153F;border-color:#17153F;max-width:420px;display:block;margin:0 auto;font-weight:700;text-align:center"><p style="text-align:center;margin-top:14px">Зламаю за:</p><div class="big-t" id="pw-t" aria-live="polite">…</div><div class="lights" id="lt"></div><p style="text-align:center;font-size:14px;margin-top:14px">Лайфхак: три випадкові слова + цифра + символ. Легко запам’ятати, важко зламати.</p>';
+  coach('Я зламник і перебираю 10 мільярдів паролів за секунду. Зупини мене хоча б на 100 років.','think');
+  var inp=document.getElementById('pw');
+  inp.oninput=function(){var pw=inp.value,c=crackInfo(pw);
+    document.getElementById('pw-t').textContent=c.t;
+    document.getElementById('lt').innerHTML=[['12+ символів',pw.length>=12],['Великі й малі',/[a-zа-яіїєґ]/.test(pw)&&/[A-ZА-ЯІЇЄҐ]/.test(pw)],['Цифри',/\d/.test(pw)],['Символи',/[^a-zA-Zа-яА-ЯіїєґІЇЄҐ\d]/.test(pw)]].map(function(x){return '<span class="'+(x[1]?'on':'')+'">'+x[0]+'</span>'}).join('');
+    if(c.y<0) return;
+    if(c.y>=100&&!won){won=true;progress.best.crack=c.t;inp.blur();return win('crack','Здаюся. Мій комп’ютер стільки не проживе.','Цей пароль протримається: '+c.t+'. Справжній придумай за тим самим принципом і нікому не показуй.')}
+    if(won) return;
+    coach(c.y===0||c.sec<1?'Це не пароль, це запрошення.':c.sec<3600?'Поки ти наливаєш чай, я вже у твоєму акаунті.':c.y<1?'Непогано, але я терплячий.':'Майже! Додай ще слово або символ.','think');
+  };
+ },
+ story:function(f){
+  var N={
+   start:{t:'Перерва. У гілку «Спілкування» хтось кидає скриншот: Назар на уроці з дуже невдалим виразом обличчя. Чат вибухає смайлами. Сам Назар офлайн.',c:[['Кинути 😂 і гортати далі','a1'],['Зробити з цього стікер','b1'],['Написати в чат: «Видаліть, не смішно»','c1'],['Написати Назару в особисті','d1']]},
+   a1:{t:'Твій смайл — двадцятий. Увечері Назар заходить у чат, бачить усе і мовчки виходить із групи. Наступного дня його камера вимкнена.',c:[['Написати йому','d1'],['Ну, не я ж це запостив','eA']]},
+   b1:{t:'Стікер розлітається ще по трьох чатах. Через день його бачить учителька. І мама Назара. Автора стікера знаходять за хвилину.',c:[['Видалити й вибачитися перед Назаром','eB1'],['Сказати, що це був просто жарт','eB2']]},
+   c1:{t:'Пауза. Потім хтось пише: «О, захисник знайшовся». Але двоє інших додають: «Та реально, видаліть».',c:[['Написати автору в особисті, щоб видалив','eC1'],['Різко відповісти на «захисника»','eC2']]},
+   d1:{t:'Назар відповідає за хвилину: «Бачив. Капець». Що далі?',c:[['«Забий, завтра всі забудуть»','eD1'],['«Хочеш, разом напишемо класному керівнику?»','eD2']]},
+   eA:{e:'Глядач',t:'Ти не зробив нічого поганого. І нічого хорошого теж. Двадцять «просто смайлів» разом важать багато.'},
+   eB1:{e:'Виправив',t:'Незручно, але чесно. Стікер уже не повернеш, проте Назар запам’ятає, що ти прийшов сам.'},
+   eB2:{e:'Це ж жарт',t:'Жарт — це коли смішно обом. Розмова з класним керівником вийшла довгою.'},
+   eC1:{e:'Той, хто зупинив',t:'Автор побурчав, але видалив. Назар так і не дізнався, хто за нього вступився. А ти знаєш.'},
+   eC2:{e:'Сварка',t:'Тепер у чаті сваряться вже через тебе, а скриншот досі висить. Намір був правильний, але публічна перепалка рідко щось видаляє.'},
+   eD1:{e:'Поруч',t:'Не ідеальні слова, але ти написав, коли інші сміялися. Це він запам’ятає.'},
+   eD2:{e:'Союзник',t:'Скриншот зник до вечора, автор вибачився. Найкраща кінцівка: Назар був не сам.'}
+  },cur='start';
+  function draw(){var n=N[cur];
+    f.innerHTML='<div class="hud"><span>Кінцівок знайдено: '+endsN()+' з '+ENDS+'</span></div><div class="gcard">'+(n.e?'<b>Кінцівка «'+n.e+'»</b>':'')+esc(n.t)+'</div><div class="opts">'+(n.e?'<button class="opt" data-to="start">Зіграти інакше</button><button class="opt" data-act="close-game" style="background:#fff">Назад на мапу</button>':n.c.map(function(c){return '<button class="opt" data-to="'+c[1]+'">'+esc(c[0])+'</button>'}).join(''))+'</div>';f.scrollTop=0}
+  draw();coach('Історія з чату. Правильну відповідь не підказую: обирай так, як зробив би насправді.');
+  f.onclick=function(e){var b=e.target.closest('[data-to]');if(!b)return;cur=b.dataset.to;var n=N[cur];
+    if(n.e){var fresh=!progress.ends[cur];progress.ends[cur]=1;progress.stars.story=1;store.set('smarty-progress',progress);draw();
+      return coach((fresh?'Нова кінцівка! ':'Цю ти вже бачив. ')+(endsN()<ENDS?'Є ще '+(ENDS-endsN())+'. Цікаво, що було б, якби…':'Ти знайшов усі сім. Тепер знаєш, як воно буває.'),'cheer')}
+    draw();coach(cur==='start'?'Спробуймо інший шлях.':'Гм. І що тепер?','think');
+  };
+ },
+ calm:function(f){
+  var n=0,T=[],live=true;
+  f.innerHTML='<div class="breath" id="br"><b id="br-t" style="font-family:var(--display);font-size:22px;color:#17153F">Готуйся</b></div><p class="pack" style="position:static;margin-top:18px"><span id="br-n">0</span> з 5</p>';
+  coach('Коли тривожно чи втомився, спробуй подихати зі мною. Коло росте: вдих. Зменшується: видих.','serious');
+  function cyc(){if(!live)return;var b=document.getElementById('br'),t=document.getElementById('br-t');if(!b)return;
+    b.classList.remove('out');b.classList.add('in');t.textContent='Вдих';
+    T.push(setTimeout(function(){if(!live)return;b.classList.add('out');b.classList.remove('in');t.textContent='Видих';
+      T.push(setTimeout(function(){if(!live)return;n++;document.getElementById('br-n').textContent=n;if(n>=5){t.textContent='Готово';win('calm','Так можна робити будь-коли: перед контрольною, після тривоги, перед сном.')}else cyc()},6000))},4000))}
+  T.push(setTimeout(cyc,1200));
+  ui.cleanup=function(){live=false;T.forEach(clearTimeout)};
+ }
+};
+function foot(){return '<footer class="foot small muted">Авторка гайду: <b>Алла Сіянко</b>, вчитель фізики і математики. Вищетарасівський ліцей Мирівської сільської ради Нікопольського району Дніпропетровської області.</footer>'}
+
+/* ---------- editor ---------- */
+function fld(id,label,val,hint,area){
+  return '<div class="field"><label for="e-'+id+'">'+label+'</label>'+(area===1?'<textarea id="e-'+id+'">'+esc(val)+'</textarea>':'<input id="e-'+id+'" type="'+(area||'text')+'" value="'+esc(val==null?'':val)+'">')+(hint?'<small>'+hint+'</small>':'')+'</div>';
+}
+function vEditor(){
+  var c=store.get('smarty-draft',null)||CFG;
+  return '<div class="editor" role="dialog" aria-modal="true" aria-label="Налаштування класу"><div class="editor-in">'+
+  '<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h1>Гайд для свого класу</h1><button class="x" data-act="close-editor" data-focus aria-label="Закрити">'+icon('x')+'</button></div>'+
+  '<div class="note"><b>Як підготувати гайд для свого класу — 3 кроки:</b><ol style="margin:8px 0 0 18px;padding:0;display:flex;flex-direction:column;gap:4px"><li>Заповніть поля нижче (клас, розклад, покликання, контакти).</li><li>Натисніть «Завантажити гайд для класу» — отримаєте готовий HTML-файл.</li><li>Надішліть файл учням у закритий чат класу або Classroom. Відкривається у браузері без інтернету.</li></ol><p style="margin-top:8px;font-size:13px">⚠️ Усе, що ви вводите, зберігається тільки у вашому браузері та у файлі, який ви завантажите. На жодні сервери дані не передаються.</p></div>'+
+  '<section class="card stack"><h2>Клас</h2><div class="grid2">'+fld('className','Назва класу',c.className,'Наприклад: 8-А')+fld('year','Навчальний рік',c.year)+fld('sem1','І семестр',c.sem1)+fld('sem2','ІІ семестр',c.sem2)+'</div>'+fld('holidays','Канікули',c.holidays,'Кожні канікули з нового рядка',1)+fld('holidayDate','Перший день найближчих канікул',c.holidayDate,'Для лічильника «днів до канікул»','date')+'</section>'+
+  '<section class="card stack"><h2>Класний керівник</h2><div class="grid2">'+fld('teacherName','Ім’я',c.teacherName)+fld('teacherContact','Як учням писати',c.teacherContact)+'</div></section>'+
+  '<section class="card stack"><h2>Покликання</h2><p class="small muted">Кожне заповнене поле стає кнопкою в гайді. Якщо поле порожнє, кнопки просто не буде.</p>'+fld('lesson','Єдине покликання на урок',c.links.lesson,'Починається з https://')+fld('classroom','Google Classroom',c.links.classroom)+fld('chat','Чат класу',c.links.chat)+fld('journal','Журнал оцінок',c.links.journal)+fld('zoomNote','Пояснення про платформи',c.zoomNote,'',1)+'</section>'+
+  '<section class="card stack"><h2>Гілки чату класу</h2>'+fld('threads','Гілки як у вашому Telegram',(c.threads||DEMO.threads).map(function(t){return t[0]+' | '+t[1]+(t[2]&&t[2].length?' | '+t[2].join('; '):'')}).join('\n'),'У кожному рядку: Назва | Для чого | Приклади повідомлень учнів через крапку з комою. Якщо учні в гілку не пишуть, приклади не вказуйте.',1)+'</section>'+
+  '<section class="card stack"><h2>Розклад</h2>'+fld('times','Початок уроків',c.times.join('\n'),'Один час у рядку: 1-й урок, 2-й урок і далі',1)+'<div class="grid2">'+DAYS.map(function(d,i){return fld('d'+i,d,(c.days[i]||[]).join('\n'),'Один урок у рядку',1)}).join('')+'</div>'+fld('lessonMin','Тривалість уроку, хвилин',c.lessonMin||45,'Потрібна, щоб показувати, який урок іде зараз','number')+fld('lessonNote','Примітка про тривалість уроків',c.lessonNote)+'</section>'+
+  '<section class="card stack"><h2>Контакти вчителів</h2>'+fld('contacts','Список',c.contacts.map(function(x){return x.join(' | ')}).join('\n'),'У кожному рядку: Предмет | Учитель | Як зв’язатися',1)+fld('hotline','Гаряча лінія підтримки',c.hotline)+'</section>'+
+  '</div><div class="editor-bar"><div><button class="btn brand sm" data-act="ed-download">Завантажити гайд для класу</button><button class="btn sm" data-act="ed-preview">Переглянути</button><button class="btn sm" data-act="ed-copy">'+icon('copy')+'Скопіювати код сторінки</button><button class="btn sm" data-act="ed-reset">Повернути демо</button></div></div></div>';
+}
+function readEditor(){
+  function v(id){var e=document.getElementById('e-'+id);return e?e.value.trim():''}
+  function lines(id){return v(id).split('\n').map(function(s){return s.trim()}).filter(Boolean)}
+  var c={demo:false,className:v('className')||'Мій',year:v('year'),sem1:v('sem1'),sem2:v('sem2'),holidays:v('holidays'),teacherName:v('teacherName'),teacherContact:v('teacherContact'),lessonNote:v('lessonNote'),lessonMin:Math.min(120,Math.max(10,+v('lessonMin')||45)),holidayDate:v('holidayDate'),zoomNote:v('zoomNote'),
+    links:{lesson:okUrl(v('lesson')),classroom:okUrl(v('classroom')),chat:okUrl(v('chat')),journal:okUrl(v('journal'))},
+    times:lines('times'),days:[0,1,2,3,4].map(function(i){return lines('d'+i)}),
+    contacts:lines('contacts').map(function(l){var p=l.split('|').map(function(s){return s.trim()});return [p[0]||'',p[1]||'',p[2]||'']}),
+    threads:lines('threads').map(function(l){var p=l.split('|').map(function(s){return s.trim()});return [p[0]||'Гілка',p[1]||'',(p[2]||'').split(';').map(function(s){return s.trim()}).filter(Boolean)]}),
+    hotline:v('hotline')||DEMO.hotline};
+  var bad=['lesson','classroom','chat','journal'].filter(function(k){return v(k)&&!okUrl(v(k))});
+  store.set('smarty-draft',c);
+  return {cfg:c,bad:bad};
+}
+function buildHtml(c){
+  var json=JSON.stringify(c).replace(/</g,'\\u003c');
+  var S='script';
+  return '<!DOCTYPE html>\n<html lang="uk">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Гайд учня, '+esc(c.className)+' клас</title>\n'+
+  '<link id="fonts" href="'+document.getElementById('fonts').getAttribute('href').replace(/&/g,'&amp;')+'" rel="stylesheet">\n'+
+  '<style id="css">'+document.getElementById('css').textContent+'</style>\n</head>\n<body>\n<div id="app"></div>\n'+
+  '<'+S+' id="cfg" type="application/json">'+json+'</'+S+'>\n<'+S+' id="code">'+document.getElementById('code').textContent+'</'+S+'>\n</body>\n</html>\n';
+}
+function download(html){
+  var name='gaid-dlia-klasu.html';
+  function plain(){
+    try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Файл збережено. Якщо завантаження не почалося, скопіюйте код сторінки.')}
+    catch(e){toast('Не вдалося зберегти файл. Скористайтеся кнопкою «Скопіювати код сторінки».')}
+  }
+  if(window.claude&&window.claude.use){
+    toast('Готую файл…');
+    window.claude.use('downloads').then(function(d){
+      if(!d) return plain();
+      return d.save({filename:name,data:html}).then(function(){toast('Файл збережено. Надішліть його в закритий чат класу.')},function(e){
+        toast(e&&e.code==='declined'?'Завантаження скасовано.':'Не вдалося зберегти файл. Скористайтеся кнопкою «Скопіювати код сторінки».')});
+    },plain);
+  } else plain();
+}
+
+/* ---------- Smarty bot ---------- */
+var chat={msgs:[],chips:[],flow:null,mood:'happy'};
+var TOPICS=['Не пускає на урок','Вчителя немає','Не було на уроці','Не розумію тему','Мені важко'];
+var INTENTS=[
+  ['alarm',/тривог|сирен|укритт|обстріл|вибух|ракет/],
+  ['mood',/сумно|тривожн|втом|страшно|мені важко|важко на душі|мені погано|погано на душі|психолог|стрес|самотн|плач|боюсь|боюся/],
+  ['door',/не пуска|не впуска|не можу (зайти|підключ|приєдн)|не заход|дочекайтеся|організатор|покликання|посилання|лінк/],
+  ['noteacher',/(вчител|учител).*(нема|не прийш|не підключ|запізн|не з.явив)|(нема|де).*(вчител|учител)/],
+  ['missed',/пропуст|мене не було|не було на уроці|не встиг|не було світла|нема(є)? світла|нема(є)? інтернет|зник інтернет/],
+  ['hard',/не розумію|не зрозумі|не розібра|складн|не виходить|важка тема|тему|не знаю як|не можу (зробити|розв|викон)|не вмію|поясни/],
+  ['grades',/мої оцінки|які оцінки|де оцінки|подивитис[ья] оцінки|журнал/],
+  ['hw',/домашк|домашн|(^|\s)дз(\s|$)|що задали|завдання|задач|вправ/],
+  ['teacher',/класн\S* керівник|конфлікт|ображ|булінг|цькув|оцінк|захвор|хворі|контрольн/],
+  ['schedule',/розклад|який урок|коли урок|канікул|семестр/],
+  ['rules',/правил|мікрофон|камер|нік|аватар|етикет|гілк/],
+  ['who',/хто ти|як тебе звати|ти бот|ти робот|ти людина/],
+  ['thanks',/дякую|спасибі|дяки|супер|клас$/],
+  ['hello',/привіт|вітаю|добр(ий|ого)|хай|здоров/]
+];
+function say(text,chips,mood){chat.msgs.push(['bot',text]);chat.chips=chips||[];if(mood)chat.mood=mood;drawChat()}
+function openChat(first){
+  ui.chat=true;
+  if(!chat.msgs.length) chat.msgs.push(['bot','Привіт! Я Смарті. Знаю 6 типових ситуацій і підкажу кроки для кожної. Обери тему або напиши своїми словами — спробую допомогти.']), chat.chips=TOPICS.slice();
+  drawChat(); layer();
+  if(first) userSays(first);
+}
+function drawChat(){
+  var box=document.getElementById('chatbox'); if(!box) return;
+  if(!ui.chat){box.innerHTML='';return}
+  box.innerHTML='<div class="chat" role="dialog" aria-label="Чат зі Смарті"><div class="chat-head">'+smarty(chat.mood)+'<div><b>Смарті</b><br><span class="small">Знаю 6 сценаріїв — не ШІ, не передаю дані</span></div><button class="x" data-act="close-chat" aria-label="Закрити чат">'+icon('x')+'</button></div>'+
+  '<div class="chat-log" id="chat-log" aria-live="polite">'+chat.msgs.map(function(m){return '<div class="m '+m[0]+'">'+esc(m[1])+'</div>'}).join('')+'</div>'+
+  (chat.chips.length?'<div class="chips">'+chat.chips.map(function(c){return '<button data-chip="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>':'')+
+  '<form data-form="chat"><input id="chat-input" aria-label="Повідомлення для Смарті" placeholder="Напиши Смарті…" autocomplete="off"><button class="btn brand sm" type="submit" aria-label="Надіслати">'+icon('send')+'</button></form></div>';
+  var log=document.getElementById('chat-log'); log.scrollTop=log.scrollHeight;
+}
+function startFlow(id){
+  var s=SC()[id]; chat.flow={id:id,i:0};
+  chat.msgs.push(['bot',s.lead]); chat.mood=s.mood; stepFlow();
+}
+function stepFlow(){
+  var f=chat.flow, s=SC()[f.id], st=s.steps[f.i], last=f.i===s.steps.length-1;
+  var chips = last ? (s.msg?['Надіслати повідомлення']:[]).concat(['Відкрити всю картку','Інше питання']) : (s.fix?['Допомогло','Не допомогло']:['Далі','Досить, дякую']);
+  say('Крок '+(f.i+1)+'. '+st[0]+'\n'+st[1]+(last&&s.msg?'\n\nОсь готовий текст:\n«'+s.msg+'»':''),chips);
+}
+function userSays(text){
+  text=String(text||'').trim(); if(!text) return;
+  chat.msgs.push(['me',text]);
+  var t=text.toLowerCase().replace(/[’'`ʼ]/g,"'"), f=chat.flow;
+  if(f){
+    var s=SC()[f.id];
+    if(t==='далі'||t==='не допомогло'){ f.i++; return stepFlow(); }
+    if(t==='допомогло'||t==='досить, дякую'){ chat.flow=null; return say(t==='допомогло'?'Супер! Гарного уроку.':'Добре. Якщо що, я тут.',TOPICS.slice(),'cheer'); }
+    if(t==='надіслати повідомлення'){ send(s.msg); return say('Обери чат і надсилай. Якщо вибір не відкрився, текст уже скопійовано: просто встав його.',['Відкрити всю картку','Інше питання'],'cheer'); }
+    if(t==='відкрити всю картку'){ ui.sheet=f.id; ui.chat=false; chat.flow=null; drawChat(); return layer(); }
+    if(t==='інше питання'){ chat.flow=null; return say('Про що поговоримо?',TOPICS.slice(),'happy'); }
+    chat.flow=null;
+  }
+  if(t==='відкрити «мій день»'){ go('day'); ui.chat=false; return drawChat(), layer(); }
+  if(t==='відкрити «правила»'){ go('rules'); ui.chat=false; return drawChat(), layer(); }
+  if(t==='інше питання') return say('Про що поговоримо?',TOPICS.slice(),'happy');
+  if(t==='відкрити журнал') return openLink('journal');
+  if(t==='відкрити classroom') return openLink('classroom');
+  if(t==='надіслати питання вчителю'&&chat.lastQ){ send('Добрий день! Маю питання: '+chat.lastQ); return say('Обери чат з учителем і надсилай. Якщо вибір не відкрився, текст уже скопійовано.',['Інше питання'],'cheer'); }
+  var map={'не пускає на урок':'door','вчителя немає':'noteacher','не було на уроці':'missed','не розумію тему':'hard','мені важко':'mood'};
+  var id=map[t];
+  if(!id) for(var i=0;i<INTENTS.length;i++){ if(INTENTS[i][1].test(t)){ id=INTENTS[i][0]; break; } }
+  if(id==='alarm'){ ui.alarm=true; ui.chat=false; drawChat(); layer(); chat.msgs.push(['bot','Якщо зараз тривога: іди в укриття. Урок зачекає.']); chat.mood='serious'; return; }
+  if(id==='schedule') return say('Розклад, семестри й канікули зібрані в розділі «Мій день».',['Відкрити «Мій день»','Інше питання'],'happy');
+  if(id==='rules') return say('Правила для акаунта, відеоуроків і чату є в розділі «Правила». А на мапі пригод можна потренуватися.',['Відкрити «Правила»','Інше питання'],'happy');
+  if(id==='who') return say('Я Смарті, мозок-помічник. Я не штучний інтелект: відповідаю лише тим, що написали вчителі, і нікуди не передаю твої повідомлення.',TOPICS.slice(),'happy');
+  if(id==='thanks') return say('Завжди радий допомогти!',TOPICS.slice(),'cheer');
+  if(id==='hello') return say('Привіт! Що сталося?',TOPICS.slice(),'happy');
+  var tl=subjTeacher(t);
+  if(id==='grades') return say('Оцінки живуть в електронному журналі.',lk('journal','Відкрити журнал').concat(['Інше питання']),'happy');
+  if(id==='hw') return say('Що задали, дивись в електронному журналі. Матеріали й файли лежать у Classroom.'+(tl?'\n'+tl:'')+'\nЯкщо не виходить саме завдання, тисни «Не розумію тему».',lk('journal','Відкрити журнал').concat(lk('classroom','Відкрити Classroom'),['Не розумію тему','Інше питання']),'happy');
+  if(id==='hard'&&tl) chat.msgs.push(['bot',tl]);
+  if(id&&SC()[id]){ drawChat(); return startFlow(id); }
+  chat.lastQ=text;
+  say('Чесно: не впевнений, що правильно тебе зрозумів. Я не ШІ, знаю тільки шкільні ситуації.'+(tl?'\n'+tl:'')+'\nОбери найближче або надішли це питання класному керівнику ('+CFG.teacherName+'). Текст я вже підготував.',['Надіслати питання вчителю'].concat(TOPICS,['Потрібен класний керівник']),'think');
+}
+INTENTS.unshift(['teacher',/^потрібен класний керівник$/]);
+function lk(k,label){return okUrl(CFG.links[k])||CFG.demo?[label]:[]}
+function openLink(k){
+  var u=okUrl(CFG.links[k]);
+  if(u){ try{window.open(u,'_blank','noopener')}catch(e){} return say('Відкриваю.',['Інше питання'],'happy'); }
+  return say(CFG.demo?'Це демо, покликання тут ще немає. У гайді твого класу кнопка спрацює.':'Покликання шукай у закріпленому повідомленні чату класу.',['Інше питання'],'think');
+}
+function subjTeacher(t){
+  var hit=null,list=CFG.contacts||[];
+  list.forEach(function(c){var st=String(c[0]||'').toLowerCase().slice(0,4);if(!hit&&st.length===4&&t.indexOf(st)>=0)hit=c});
+  if(!hit&&/алгебр|геометр/.test(t)) list.forEach(function(c){if(!hit&&/матем/i.test(c[0]))hit=c});
+  return hit&&hit[1]?'З предмета «'+hit[0]+'» можна написати вчителю: '+hit[1]+(hit[2]?' ('+hit[2]+')':'')+'.':'';
+}
+
+/* ---------- helpers ---------- */
+var toastT;
+function toast(t){var e=document.getElementById('toast');if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){e.hidden=true},3200)}
+function copy(text,okMsg){
+  okMsg=okMsg||'Скопійовано';
+  function fallback(){try{var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();toast(ok?okMsg:'Не вдалося скопіювати. Виділи текст і скопіюй вручну.')}catch(e){toast('Не вдалося скопіювати. Виділи текст і скопіюй вручну.')}}
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){toast(okMsg)},fallback); else fallback();
+}
+function send(text){
+  function fb(){copy(text,'Текст скопійовано. Відкрий чат і встав його.')}
+  if(navigator.share){ try{navigator.share({text:text}).catch(function(e){if(!e||e.name!=='AbortError')fb()})}catch(e){fb()} }
+  else fb();
+}
+function go(tab){ ui.tab=tab; try{history.replaceState(null,'','#'+tab)}catch(e){location.hash=tab} render(); window.scrollTo(0,0); }
+function fromHash(){var h=(location.hash||'').slice(1);if(h==='shablon'&&CFG.demo)ui.editor=true;ui.tab=TABS.some(function(t){return t[0]===h})?h:'help'}
+
+function closeGame(){ if(ui.cleanup){ui.cleanup();ui.cleanup=null} ui.game=null; render(); }
+/* ---------- events ---------- */
+app.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act],[data-tab],[data-day],[data-chip]'); if(!t) return;
+  if(t.dataset.chip){ return userSays(t.dataset.chip); }
+  if(t.dataset.day!=null && !t.dataset.act){ ui.day=+t.dataset.day; return render(); }
+  var a=t.dataset.act;
+  if(!a && t.dataset.tab){ e.preventDefault(); return go(t.dataset.tab); }
+  if(a==='go'){ ui.sheet=null; return go(t.dataset.tab); }
+  if(a==='game'){ if(ui.cleanup){ui.cleanup();ui.cleanup=null} ui.sheet=null; ui.chat=false; drawChat(); ui.game=t.dataset.id; return layer(); }
+  if(a==='close-game') return closeGame();
+  if(a==='sheet'){ ui.sheet=t.dataset.id; return layer(); }
+  if(a==='close'){ ui.sheet=null; return layer(); }
+  if(a==='close-veil'){ if(e.target===t){ ui.sheet=null; layer(); } return; }
+  if(a==='alarm'){ ui.alarm=true; ui.sheet=null; return layer(); }
+  if(a==='close-alarm'){ ui.alarm=false; return layer(); }
+  if(a==='copy') return copy(t.dataset.text);
+  if(a==='copy-msg') return copy(t.textContent);
+  if(a==='send-msg') return send(document.getElementById('msg-t').textContent);
+  if(a==='reason'){ var mt=document.getElementById('msg-t'); mt.textContent=mt.dataset.tpl.replace('[причина]',t.dataset.r); t.parentNode.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b===t)}); return; }
+  if(a==='quip'){ document.getElementById('quip').textContent=quip(); return; }
+  if(a==='nolink') return toast('Це демо. У гайді твого класу кнопка «'+LINKS[t.dataset.k]+'» відкриє справжнє покликання.');
+  if(a==='chat') return openChat();
+  if(a==='chat-sc'){ ui.sheet=null; ui.chat=true; if(!chat.msgs.length) chat.msgs.push(['bot','Привіт! Я Смарті. Пройдімо це разом.']); layer(); return startFlow(t.dataset.id); }
+  if(a==='close-chat'){ ui.chat=false; drawChat(); return layer(); }
+
+  if(a==='editor'){ ui.editor=true; ui.chat=false; drawChat(); return layer(); }
+  if(a==='close-editor'){ ui.editor=false; return layer(); }
+  if(a==='ed-preview'||a==='ed-download'||a==='ed-copy'){
+    var r=readEditor();
+    if(r.bad.length) return toast('Перевірте покликання: вони мають починатися з https://');
+    if(a==='ed-download') return download(buildHtml(r.cfg));
+    if(a==='ed-copy') return copy(buildHtml(r.cfg));
+    CFG=r.cfg; ui.editor=false; ui.tab='day'; shell(); return toast('Так гайд побачать учні. Файл для класу завантажте у формі.');
+  }
+  if(a==='ed-reset'){ try{localStorage.removeItem('smarty-draft')}catch(x){} CFG=JSON.parse(JSON.stringify(DEMO)); ui.editor=false; shell(); return toast('Повернуто демо-дані'); }
+});
+app.addEventListener('submit',function(e){
+  e.preventDefault();
+  var f=e.target.dataset.form, inp=e.target.querySelector('input'), v=inp.value.trim();
+  if(f==='ask'){ inp.value=''; return openChat(v||null); }
+  if(f==='chat'){ if(!v) return; userSays(v); var n=document.getElementById('chat-input'); if(n) n.focus(); }
+});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape') return;
+  if(ui.game) return closeGame();
+  if(ui.alarm) ui.alarm=false; else if(ui.sheet) ui.sheet=null; else if(ui.chat){ ui.chat=false; drawChat(); } else if(ui.editor) ui.editor=false; else return;
+  layer();
+});
+window.addEventListener('hashchange',function(){fromHash();render()});
+fromHash(); shell();
+})();
+</script>
+</body>
+</html>

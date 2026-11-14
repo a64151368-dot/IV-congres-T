@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Класна дошка: демо-версія навігатора класу</title>
+<style>
+  :root{
+    --bg: #F6F3ED;
+    --bg-soft: #ECE6DA;
+    --ink: #2E2A24;
+    --ink-soft: #6E665A;
+    --card: #FFFFFF;
+    --line: #E4DCCB;
+
+    --c-lang: #C97B63;   /* мовно-літературна — теракота */
+    --c-lang-bg: #F7E4DB;
+    --c-exact: #4E7A6B;  /* точні науки — шавлія */
+    --c-exact-bg: #DEEAE3;
+    --c-nature: #6B8E9E; /* природничі — блакить */
+    --c-nature-bg: #DFEAEF;
+    --c-social: #9B7EA8; /* суспільствознавство — лаванда */
+    --c-social-bg: #ECE2F0;
+    --c-art: #C79A3D;    /* мистецтво/спорт — охра */
+    --c-art-bg: #F5EAD2;
+    --c-other: #8A8578;  /* інше */
+    --c-other-bg: #EAE7DE;
+
+    --radius: 18px;
+    --shadow: 0 6px 20px rgba(46, 42, 36, 0.07);
+    --shadow-hover: 0 10px 28px rgba(46, 42, 36, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Georgia", "Charter", serif;
+  }
+
+  body::before{
+    content:"";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(201,123,99,0.10), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(107,142,158,0.12), transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap{
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+
+  header.hero{
+    margin-bottom: 28px;
+  }
+
+  .eyebrow{
+    font-family: "Courier New", monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 0 0 6px;
+  }
+
+  h1{
+    font-family: "Iowan Old Style", "Palatino Linotype", "Georgia", serif;
+    font-weight: 600;
+    font-size: clamp(28px, 5vw, 42px);
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .subhead{
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink-soft);
+    font-size: 15px;
+    max-width: 560px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* --- Tabs --- */
+  .tabs{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 28px 0 24px;
+    padding-bottom: 4px;
+  }
+
+  .tab{
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .tab:hover{
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+  }
+
+  .tab.active{
+    color: #fff;
+    border-color: transparent;
+    box-shadow: var(--shadow-hover);
+  }
+
+  .tab[data-cat="all"].active{ background: var(--ink); }
+  .tab[data-cat="lang"].active{ background: var(--c-lang); }
+  .tab[data-cat="exact"].active{ background: var(--c-exact); }
+  .tab[data-cat="nature"].active{ background: var(--c-nature); }
+  .tab[data-cat="social"].active{ background: var(--c-social); }
+  .tab[data-cat="art"].active{ background: var(--c-art); }
+  .tab[data-cat="other"].active{ background: var(--c-other); }
+
+  .tab .count{
+    opacity: 0.7;
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  /* --- Grid & Cards --- */
+  .grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+  }
+
+  .card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: rise 0.4s ease forwards;
+  }
+
+  .card:hover{
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  @keyframes rise{
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .card .tag{
+    align-self: flex-start;
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .card[data-cat="lang"] .tag{ background: var(--c-lang-bg); color: var(--c-lang); }
+  .card[data-cat="exact"] .tag{ background: var(--c-exact-bg); color: var(--c-exact); }
+  .card[data-cat="nature"] .tag{ background: var(--c-nature-bg); color: var(--c-nature); }
+  .card[data-cat="social"] .tag{ background: var(--c-social-bg); color: var(--c-social); }
+  .card[data-cat="art"] .tag{ background: var(--c-art-bg); color: var(--c-art); }
+  .card[data-cat="other"] .tag{ background: var(--c-other-bg); color: var(--c-other); }
+
+  .subject{
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .teacher{
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    margin: -8px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .teacher::before{
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
+    flex: none;
+  }
+
+  .code-row{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-top: auto;
+  }
+
+  .code-label{
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+
+  .code{
+    font-family: "SF Mono", "Courier New", monospace;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+  }
+
+  .copy-btn{
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 11px;
+    border: none;
+    background: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+  }
+  .copy-btn:hover{ color: var(--ink); }
+
+  .actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .go-btn{
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 13.5px;
+    text-decoration: none;
+    color: #fff;
+    padding: 11px 14px;
+    border-radius: 12px;
+    flex: 1 1 auto;
+    transition: filter 0.15s ease, transform 0.15s ease;
+  }
+  .go-btn:hover{ filter: brightness(1.08); transform: translateY(-1px); }
+  .go-btn:active{ transform: translateY(0); }
+
+  .card[data-cat="lang"] .go-btn.primary{ background: var(--c-lang); }
+  .card[data-cat="exact"] .go-btn.primary{ background: var(--c-exact); }
+  .card[data-cat="nature"] .go-btn.primary{ background: var(--c-nature); }
+  .card[data-cat="social"] .go-btn.primary{ background: var(--c-social); }
+  .card[data-cat="art"] .go-btn.primary{ background: var(--c-art); }
+  .card[data-cat="other"] .go-btn.primary{ background: var(--c-other); }
+
+  .go-btn.meet{
+    background: #1B7F5C;
+  }
+
+  .go-btn.zoom{
+    background: #2D6CDF;
+  }
+
+  .go-btn.disabled{
+    background: var(--bg-soft) !important;
+    color: var(--ink-soft);
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .hidden{ display: none !important; }
+  .demo-note{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.5;background:#FFF3C9;border:1.5px solid #E2C766;border-radius:14px;padding:12px 16px;margin-bottom:22px}
+  .demo-note span{display:block;color:var(--ink-soft);margin-top:4px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;z-index:5;max-width:calc(100% - 32px);text-align:center}
+
+  footer{
+    margin-top: 40px;
+    text-align: center;
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 480px){
+    .wrap{ padding: 22px 14px 48px; }
+    .grid{ grid-template-columns: 1fr; }
+    .tabs{ gap: 6px; }
+    .tab{ padding: 9px 14px; font-size: 13px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card{ animation: none; opacity: 1; transform: none; }
+    .card, .tab, .go-btn{ transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo-note"><b>Демо-версія.</b> Так виглядає «Твій цифровий навігатор» мого класу. Коди доступу, покликання й прізвища вчителів тут вигадані: справжні бачать лише учні класу. <span>Колегам: щоб зробити дошку для свого класу, замініть дані у списку DATA в коді сторінки.</span></div>
+
+  <header class="hero">
+    <p class="eyebrow">Classroom · 9-А клас</p>
+    <h1>Класна дошка 9-А</h1>
+    <p class="subhead">Всі предмети класу в одному місці — код доступу під рукою, посилання в один дотик.</p>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-cat="all">Усі</button>
+  </nav>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>21 картка предметів · демо-версія · авторка: Алла Сіянко</footer>
+<div class="toast hidden" id="toast" role="status">Це демо: у справжньому навігаторі кнопка відкриває урок або Classroom.</div>
+</div>
+
+<script>
+const MEET_LINK = "#demo";
+
+const DATA = [
+  { subject: "Українська мова", teacher: "Учитель 1", code: "demo01x", link: "#demo", zoomLink: "#demo", cat: "lang" },
+  { subject: "Українська література", teacher: "Учитель 2", code: "demo02x", link: "#demo", zoomLink: "#demo", cat: "lang" },
+  { subject: "Англійська мова", teacher: "Учитель 3", code: "demo03x", link: "#demo", cat: "lang" },
+  { subject: "Зарубіжна література", teacher: "Учитель 4", code: "demo04x", link: "#demo", zoomLink: "#demo", cat: "lang" },
+  { subject: "Математика", teacher: "Учитель 5", code: "demo05x", link: "#demo", zoomLink: "#demo", cat: "exact" },
+  { subject: "Фізика", teacher: "Учитель 6", code: "demo06x", link: "#demo", zoomLink: "#demo", cat: "exact" },
+  { subject: "Інформатика", teacher: "Учитель 7", code: "demo07x", link: "#demo", cat: "exact" },
+  { subject: "Біологія", teacher: "Учитель 8", code: "demo08x", link: "#demo", cat: "nature" },
+  { subject: "Географія", teacher: "Учитель 9", code: "demo09x", link: "#demo", cat: "nature" },
+  { subject: "Хімія", teacher: "Учитель 10", code: "demo10x", link: "#demo", cat: "nature" },
+  { subject: "ЗБД (Захист України)", teacher: "Учитель 11", code: "demo11x", link: "#demo", cat: "nature" },
+  { subject: "Історія України", teacher: "Учитель 12", code: "demo12x", link: "#demo", cat: "social" },
+  { subject: "Всесвітня історія", teacher: "Учитель 13", code: "demo13x", link: "#demo", cat: "social" },
+  { subject: "Громадянська освіта", teacher: "Учитель 14", code: "demo14x", link: "#demo", zoomLink: "#demo", cat: "social" },
+  { subject: "Правознавство", teacher: "Учитель 15", code: "demo15x", link: "#demo", cat: "social" },
+  { subject: "Фінансова грамотність", teacher: "Учитель 16", code: "demo16x", link: "#demo", zoomLink: "#demo", cat: "social" },
+  { subject: "Технології (дівчата)", teacher: "Учитель 17", code: "demo17x", link: "#demo", cat: "art" },
+  { subject: "Технології (хлопці)", teacher: "Учитель 18", code: "demo18x", link: "#demo", cat: "art" },
+  { subject: "Мистецтво", teacher: "Учитель 19", code: "demo19x", link: "#demo", cat: "art" },
+  { subject: "Фізична культура", teacher: "Учитель 20", code: "demo20x", link: "#demo", cat: "art" },
+  { subject: "Підготовка до ДПА", teacher: "Учитель 21", code: "demo21x", link: "#demo", cat: "other" },
+];
+
+const CATS = [
+  { key: "all",    label: "Усі" },
+  { key: "lang",   label: "Мова й література" },
+  { key: "exact",  label: "Точні науки" },
+  { key: "nature", label: "Природничі" },
+  { key: "social", label: "Суспільствознавство" },
+  { key: "art",    label: "Мистецтво і спорт" },
+  { key: "other",  label: "Інше" },
+];
+
+const tabsEl = document.getElementById("tabs");
+const gridEl = document.getElementById("grid");
+
+function countFor(key){
+  if(key === "all") return DATA.length;
+  return DATA.filter(d => d.cat === key).length;
+}
+
+function renderTabs(){
+  tabsEl.innerHTML = "";
+  CATS.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "tab" + (c.key === "all" ? " active" : "");
+    btn.dataset.cat = c.key;
+    btn.innerHTML = `${c.label}<span class="count">${countFor(c.key)}</span>`;
+    btn.addEventListener("click", () => setActive(c.key));
+    tabsEl.appendChild(btn);
+  });
+}
+
+function cardHTML(item){
+  const codeBlock = item.code
+    ? `<div class="code-row">
+         <div>
+           <div class="code-label">Код доступу</div>
+           <div class="code">${item.code}</div>
+         </div>
+         <button class="copy-btn" data-code="${item.code}">копіювати</button>
+       </div>`
+    : `<div class="code-row">
+         <div>
+           <div class="code-label">Код доступу</div>
+           <div class="code">—</div>
+         </div>
+       </div>`;
+
+  const classroomBtn = item.link
+    ? `<a class="go-btn primary" href="${item.link}" >Classroom →</a>`
+    : `<span class="go-btn disabled">Classroom уточнюється</span>`;
+
+  const meetBtn = `<a class="go-btn meet" href="${MEET_LINK}" >Meet →</a>`;
+
+  const zoomBtn = item.zoomLink
+    ? `<a class="go-btn zoom" href="${item.zoomLink}" >Zoom →</a>`
+    : "";
+
+  return `
+    <article class="card" data-cat="${item.cat}">
+      <span class="tag">${labelFor(item.cat)}</span>
+      <h2 class="subject">${item.subject}</h2>
+      <p class="teacher">${item.teacher}</p>
+      ${codeBlock}
+      <div class="actions">
+        ${classroomBtn}
+        ${meetBtn}
+        ${zoomBtn}
+      </div>
+    </article>
+  `;
+}
+
+function labelFor(key){
+  return (CATS.find(c => c.key === key) || {}).label || key;
+}
+
+function renderGrid(activeCat){
+  const items = activeCat === "all" ? DATA : DATA.filter(d => d.cat === activeCat);
+  gridEl.innerHTML = items.map(cardHTML).join("");
+
+  gridEl.querySelectorAll(".card").forEach((el, i) => {
+    el.style.animationDelay = `${i * 0.03}s`;
+  });
+
+  gridEl.querySelectorAll(".copy-btn").forEach(b => {
+    b.addEventListener("click", async () => {
+      const code = b.dataset.code;
+      try{
+        await navigator.clipboard.writeText(code);
+        const old = b.textContent;
+        b.textContent = "скопійовано ✓";
+        setTimeout(() => { b.textContent = old; }, 1400);
+      }catch(e){
+        b.textContent = "не вдалось";
+      }
+    });
+  });
+}
+
+function setActive(key){
+  tabsEl.querySelectorAll(".tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.cat === key);
+  });
+  renderGrid(key);
+}
+
+document.addEventListener("click", function(e){
+  var a = e.target.closest('a[href="#demo"]');
+  if(!a) return;
+  e.preventDefault();
+  var t = document.getElementById("toast");
+  t.classList.remove("hidden");
+  clearTimeout(window.__tt);
+  window.__tt = setTimeout(function(){ t.classList.add("hidden"); }, 2600);
+});
+
+renderTabs();
+renderGrid("all");
+</script>
+</body>
+</html>
