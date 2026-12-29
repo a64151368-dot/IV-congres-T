@@ -1191,15 +1191,67 @@ main>.wrap{gap:clamp(48px,6.5vw,84px)!important}
 .dc[data-sx="5"]{--cd:#2f3a9e;--cb:#a9b2ff}
 .sx-c{margin:14px 0 0;font-size:17px;line-height:1.5;color:var(--ink-2);display:flow-root}.sx-c b{color:var(--ink)}
 .sx-c a{display:inline-block;margin-right:24px;font-weight:800;color:var(--ink);text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:5px}.sx-c a:hover{color:var(--cd)}
+/* карусель п’яти рішень: один блок */
+.kr{display:grid;gap:14px;padding:14px;border-radius:34px;background:#fff;box-shadow:var(--shadow)}
+.kr .dcs{gap:0}
+.kr .dc{box-shadow:none}
+.kr .dc[hidden]{display:none}
+.kr-t{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.kr button{all:unset;box-sizing:border-box;cursor:pointer;font-family:var(--round);color:var(--ink)}
+.kr button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.kr-t button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:20px;text-align:center;font-size:16px;font-weight:700;line-height:1.2;transition:background .2s}
+.kr-t b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--bg);font-size:18px;font-weight:900}
+.kr-t button:not([aria-selected="true"]):hover{background:#FBF3E8}
+.kr-t [aria-selected="true"]{background:var(--bg);font-weight:900}
+.kr-t [aria-selected="true"] b{background:var(--c);color:#fff}
+.kr-n{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:2px 4px}
+.kr-n button{padding:12px 20px;border-radius:999px;background:var(--gold-soft);font-size:17px;font-weight:800;line-height:1.2;justify-self:start}
+.kr-n button:last-child{justify-self:end;text-align:right}
+.kr-n button:hover{background:var(--gold)}
+.kr-n button[hidden]{display:block;visibility:hidden}
+.kr-n span{font-size:16px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+@media(max-width:700px){.kr{padding:8px;border-radius:30px}.kr-t{gap:2px}.kr-t button{padding:6px 2px}.kr-t button span{display:none}.kr-n{gap:6px}.kr-n button{padding:10px 14px;font-size:15px}.kr-n span{font-size:14px}}
+@media print{.kr .dc[hidden]{display:grid!important}.kr-t,.kr-n{display:none}}
+/* випадаюче меню «Зміст» */
+.zm{margin-left:auto;position:relative;min-width:0}
+.zm-b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;max-width:100%;padding:8px 16px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:var(--shadow-sm);font:800 15px/1.2 var(--round);white-space:nowrap}
+.zm-b:hover,.zm-b[aria-expanded="true"]{background:var(--pumpkin-soft)}
+.zm-b:focus-visible,.zm-p a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+.zm-t{overflow:hidden;text-overflow:ellipsis}
+.zm-b svg{flex:none;color:var(--rust);transition:transform .2s}
+.zm-b[aria-expanded="true"] svg{transform:rotate(180deg)}
+.zm-p{position:absolute;right:0;top:calc(100% + 12px);width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 84px);overflow:auto;overscroll-behavior:contain;padding:12px;border-radius:22px;background:#fff;box-shadow:0 24px 60px -20px rgba(80,30,5,.45),0 0 0 1px var(--rule)}
+.zm-p[hidden]{display:none}
+.zm-p ul,.zm-p ol{list-style:none;margin:0;padding:0}
+.zm-p a{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;color:var(--ink);text-decoration:none;font:700 17px/1.3 var(--round)}
+.zm-p a:hover{background:var(--gold-soft)}
+.zm-p b{flex:none;font-weight:900;color:var(--rust);min-width:26px}
+.zm-p p{margin:0 0 2px 48px;font-size:15px;color:var(--ink-2)}
+.zm-p ol{margin:0 0 6px 38px;padding-left:4px;border-left:3px solid var(--berry-soft)}
+.zm-p ol a{padding:5px 10px;font-size:16px;font-weight:600}
+.zm-p i{flex:none;font-style:normal;font-weight:800;color:var(--berry);min-width:14px}
+.zm-p a.on{background:var(--pumpkin-soft)}
+@media(max-width:700px){.zm-t em{display:none}}
+.zm-t em{font-style:normal}
 </style>
 </head>
 <body>
 
 <div class="bar"><div class="wrap">
   <a class="logo" href="#top">Тьюторинг<span>VI конгрес</span></a>
-  <nav aria-label="Розділи">
-    <a href="#s01">1 · Імпульс</a><a href="#s02">2 · Переосмислення</a><a href="#s03">3 · Практика</a><a href="#s04">4 · Онлайн</a><a href="#s05">5 · Клас і родини</a><a href="#s06">6 · Колегам</a>
-  </nav>
+  <div class="zm" id="zm" role="navigation" aria-label="Зміст сторінки">
+    <button type="button" class="zm-b" aria-expanded="false" aria-controls="zm-p"><span class="zm-t">Зміст</span><svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.500-4.500" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="zm-p" id="zm-p" hidden><ul>
+      <li><a href="#s01"><b>01</b>Що я почула на конгресі</a></li>
+      <li><a href="#s02"><b>02</b>Що я про це думаю</a></li>
+      <li><a href="#s03"><b>03</b>Як змінилася моя робота на уроці</a>
+        <p>П’ять рішень:</p>
+        <ol><li><a href="#mxd1"><i>1</i>Свій маршрут</a></li><li><a href="#mxd2"><i>2</i>Мислення зростання</a></li><li><a href="#mxd3"><i>3</i>Друге пояснення</a></li><li><a href="#mxd4"><i>4</i>Онлайн-клас</a></li><li><a href="#mxd5"><i>5</i>Curipod</a></li></ol></li>
+      <li><a href="#s04"><b>04</b>Підтримка учня онлайн, гайд</a></li>
+      <li><a href="#s05"><b>05</b>Діти й родини</a></li>
+      <li><a href="#s06"><b>06</b>Матеріали для колег</a></li>
+    </ul></div>
+  </div>
 </div></div>
 
 <header class="cover" id="top">
@@ -1984,6 +2036,65 @@ addEventListener('resize',()=>{size();if(still)draw(0)});draw(performance.now())
 new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v&&!vis){vis=true;start=[null,null,null,null];cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}else if(!v)vis=false},{threshold:.15}).observe(g);
 
  }
+})();
+</script>
+<script>
+/* карусель п’яти рішень: видно одне, решта на вкладках */
+(function(){
+  var box=document.querySelector('.dcs');if(!box)return;
+  var A=[].slice.call(box.querySelectorAll('.dc')),N=['Свій маршрут','Мислення зростання','Друге пояснення','Онлайн-клас','Curipod'],k=0;
+  if(A.length!==N.length)return;
+  var kr=document.createElement('div');kr.className='kr';kr.id='rishennia';
+  var tb=document.createElement('div');tb.className='kr-t';tb.setAttribute('role','tablist');tb.setAttribute('aria-label','П’ять рішень');
+  var T=A.map(function(a,i){
+    var b=document.createElement('button');b.type='button';b.id='krt'+(i+1);b.setAttribute('role','tab');b.setAttribute('aria-controls',a.id);b.setAttribute('aria-label',(i+1)+'. '+N[i]);
+    b.style.cssText='--c:'+a.style.getPropertyValue('--c')+';--bg:'+a.style.getPropertyValue('--bg');
+    b.innerHTML='<b>'+(i+1)+'</b><span>'+N[i]+'</span>';a.setAttribute('role','tabpanel');a.setAttribute('aria-labelledby',b.id);
+    b.addEventListener('click',function(){show(i)});tb.appendChild(b);return b});
+  tb.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();show((k+d+5)%5);T[k].focus()}});
+  var nv=document.createElement('div');nv.className='kr-n';nv.innerHTML='<button type="button"></button><span></span><button type="button"></button>';
+  var P=nv.children[0],M=nv.children[1],X=nv.children[2];
+  box.parentNode.insertBefore(kr,box);kr.appendChild(tb);kr.appendChild(box);kr.appendChild(nv);
+  function show(i){
+    k=i;
+    A.forEach(function(a,j){a.hidden=j!==i;T[j].setAttribute('aria-selected',j===i);T[j].tabIndex=j===i?0:-1;
+      if(j!==i)[].forEach.call(a.querySelectorAll('video'),function(v){v.pause()})});
+    P.hidden=!i;X.hidden=i===4;P.textContent=i?'← '+N[i-1]:'';X.textContent=i<4?N[i+1]+' →':'';M.textContent=(i+1)+' з 5';
+    dispatchEvent(new Event('resize'));dispatchEvent(new Event('rish'));
+  }
+  function step(d){show(k+d);kr.scrollIntoView({block:'start',behavior:'instant'});T[k].focus({preventScroll:true})}
+  P.addEventListener('click',function(){step(-1)});X.addEventListener('click',function(){step(1)});
+  /* посилання на рішення (#mxd1…#mxd5 і на блоки всередині) відкривають потрібну вкладку */
+  function reveal(id){var t=id&&document.getElementById(id),a=t&&t.closest('.dc'),i=A.indexOf(a);if(i<0)return null;if(i!==k)show(i);return t===a?kr:t}
+  document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a[href^="#"]');if(!l)return;var t=reveal(l.getAttribute('href').slice(1));
+    if(t===kr){e.preventDefault();e.stopPropagation();try{history.replaceState(null,'',l.getAttribute('href'))}catch(_){}kr.scrollIntoView({block:'start',behavior:'instant'});var z=l.closest('.zm-p');if(z){z.hidden=true;document.querySelector('.zm-b').setAttribute('aria-expanded',false)}}},true);
+  function hash(){var t=reveal(location.hash.slice(1));if(t)setTimeout(function(){t.scrollIntoView({block:'start',behavior:'instant'})},60)}
+  addEventListener('hashchange',hash);show(0);hash();
+})();
+</script>
+<script>
+/* випадаюче меню «Зміст»: відкрити, закрити, показати, де людина зараз */
+(function(){
+  var zm=document.getElementById('zm');if(!zm)return;
+  var b=zm.querySelector('.zm-b'),p=zm.querySelector('.zm-p'),t=zm.querySelector('.zm-t');
+  var items=[].slice.call(p.querySelectorAll('a')).map(function(a){return{a:a,el:document.getElementById(a.getAttribute('href').slice(1))}}).filter(function(x){return x.el});
+  function open(v){p.hidden=!v;b.setAttribute('aria-expanded',v);if(v){var o=p.querySelector('a.on');if(o)p.scrollTop=Math.max(0,o.offsetTop-p.clientHeight/2)}}
+  b.addEventListener('click',function(){open(p.hidden)});
+  document.addEventListener('click',function(e){if(!zm.contains(e.target))open(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden){open(false);b.focus()}});
+  p.addEventListener('click',function(e){if(e.target.closest('a'))open(false)});
+  var last;
+  function where(){
+    var c=null,y=innerHeight*.35;
+    items.forEach(function(x){if(x.el.getClientRects().length&&x.el.getBoundingClientRect().top<=y)c=x});
+    if(c===last)return;last=c;
+    items.forEach(function(x){x.a.classList.toggle('on',x===c)});
+    if(!c){t.textContent='Зміст';return}
+    var id=c.el.id,name=c.a.lastChild.textContent;
+    t.innerHTML=id.indexOf('mxd')===0?'<em>Розділ 3 · </em>Рішення '+id.slice(3)+'<em>: '+name+'</em>':'Розділ '+(+id.slice(1))+'<em>: '+name+'</em>';
+  }
+  var w=0;function tick(){if(w)return;w=requestAnimationFrame(function(){w=0;where()})}
+  addEventListener('rish',tick);addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);where();
 })();
 </script>
 </body>
